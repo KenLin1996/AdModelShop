@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AdModelShop.Api/AdModelShop.Api.csproj" />
+  <Project Path="AdModelShop.Tests/AdModelShop.Tests.csproj" />
+</Solution>

@@ -1,0 +1,5 @@
+@AdModelShop.Api_HostAddress = http://localhost:5080
+
+GET {{AdModelShop.Api_HostAddress}}/health
+
+###
