@@ -11,6 +11,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.6.0" />
+    <!-- JwtBearer 間接引用 10.0.2，有阻斷服務弱點（CVE-2026-128145）；直接指定修正版覆蓋，IdentityModel 更新依賴後可移除 -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
