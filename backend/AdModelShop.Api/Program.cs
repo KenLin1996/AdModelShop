@@ -41,6 +41,7 @@ builder.Services.AddOptions<ShopOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddCorsAllowlist();
 builder.Services.AddJwtAuthentication();
 builder.Services.AddCreateOrderRateLimiting();
 
@@ -81,6 +82,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// 放在驗證之前：瀏覽器跨來源呼叫前送出的預檢請求（OPTIONS）不會帶 token，要先由 CORS 回應
+app.UseCors();
 
 // 順序不能反：先辨識「你是誰」，才能判斷「你能不能做」
 app.UseAuthentication();
