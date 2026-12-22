@@ -1,0 +1,15 @@
+<header class="site-header">
+  <div class="container site-header-inner">
+    <a class="brand" routerLink="/products">燈的模型選物店</a>
+
+    @if (user(); as currentUser) {
+      <div class="account">
+        <span class="account-name">
+          {{ currentUser.name }}
+          <span class="tier" [class.tier-vip]="currentUser.memberTier === 'VIP'">{{ tierLabel() }}</span>
+        </span>
+        <button type="button" class="button button-secondary" (click)="logout()">登出</button>
+      </div>
+    }
+  </div>
+</header>
