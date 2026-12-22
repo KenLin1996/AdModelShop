@@ -42,6 +42,7 @@ builder.Services.AddOptions<ShopOptions>()
     .ValidateOnStart();
 
 builder.Services.AddJwtAuthentication();
+builder.Services.AddCreateOrderRateLimiting();
 
 builder.Services.AddOptions<LoginLockoutOptions>()
     .BindConfiguration(LoginLockoutOptions.SectionName)
@@ -62,6 +63,8 @@ builder.Services.AddSingleton<IProductRepository>(sp =>
 builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
 // 已購數量與庫存要跨請求共用，並由同一個執行個體的鎖保護，所以是 Singleton
 builder.Services.AddSingleton<IStockService, InMemoryStockService>();
+builder.Services.AddSingleton<IOrderIdGenerator, SequentialOrderIdGenerator>();
+builder.Services.AddSingleton(typeof(IIdempotencyStore<>), typeof(InMemoryIdempotencyStore<>));
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<OrderService>();
 
@@ -82,6 +85,8 @@ app.UseHttpsRedirection();
 // 順序不能反：先辨識「你是誰」，才能判斷「你能不能做」
 app.UseAuthentication();
 app.UseAuthorization();
+// 放在驗證之後：要先知道是哪位使用者，才能依使用者計算次數；未登入的請求在授權就先被擋下
+app.UseRateLimiter();
 
 app.MapControllers();
 

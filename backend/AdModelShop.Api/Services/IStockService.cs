@@ -1,3 +1,5 @@
+using AdModelShop.Api.Domain;
+
 namespace AdModelShop.Api.Services;
 
 /// <summary>
@@ -8,4 +10,15 @@ public interface IStockService
 {
     /// <summary>讀取當下的已購數量快照，只用於顯示與預先檢核；建立訂單時會在鎖內重新檢查。</summary>
     Task<int> GetPurchasedQuantityAsync(Guid userId, string productCode, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// 在商品鎖內重新檢核，通過才扣庫存並累加已購數量。檢核與扣除之間不會有其他請求插隊。
+    /// </summary>
+    Task<StockReservation> ReserveAsync(
+        Product product, User user, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default);
+}
+
+public sealed record StockReservation(IReadOnlyList<OrderValidationError> Errors)
+{
+    public bool Succeeded => Errors.Count == 0;
 }

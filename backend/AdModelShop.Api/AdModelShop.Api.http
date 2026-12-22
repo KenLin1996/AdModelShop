@@ -79,3 +79,48 @@ Content-Type: application/json
 }
 
 ###
+
+# Step 3 建立訂單：Idempotency-Key 由前端在進入確認頁時產生；重送同一個 key 會拿到同一筆訂單（201）
+# @name createOrder
+POST {{AdModelShop.Api_HostAddress}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Idempotency-Key: 3f2b8c1e-7a4d-4e9b-9c6a-1d2e3f4a5b6c
+Content-Type: application/json
+
+{
+  "productCode": "P001",
+  "quantity": 1
+}
+
+###
+
+# 同一個 Idempotency-Key 搭配不同內容（422 IDEMPOTENCY_KEY_REUSED）
+POST {{AdModelShop.Api_HostAddress}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Idempotency-Key: 3f2b8c1e-7a4d-4e9b-9c6a-1d2e3f4a5b6c
+Content-Type: application/json
+
+{
+  "productCode": "P001",
+  "quantity": 2
+}
+
+###
+
+# 缺少 Idempotency-Key（400）
+POST {{AdModelShop.Api_HostAddress}}/api/orders
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "productCode": "P001",
+  "quantity": 1
+}
+
+###
+
+# 查詢剛建立的訂單（只能查自己的，別人的回 404）
+GET {{AdModelShop.Api_HostAddress}}/api/orders/{{createOrder.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###

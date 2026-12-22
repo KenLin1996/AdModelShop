@@ -27,3 +27,20 @@ public sealed record OrderSummaryResponse(
     int RemainingLimit);
 
 public sealed record OrderErrorResponse(OrderErrorCode Code, string Message);
+
+public sealed record OrderResponse(
+    string Id,
+    string ProductCode,
+    string ProductName,
+    decimal UnitPrice,
+    int Quantity,
+    decimal Subtotal,
+    decimal ShippingFee,
+    decimal Total,
+    OrderStatus Status,
+    DateTimeOffset CreatedAt)
+{
+    public static OrderResponse From(Order order) => new(
+        order.Id, order.ProductCode, order.ProductName, order.UnitPrice, order.Quantity,
+        order.Subtotal, order.ShippingFee, order.Total, order.Status, order.CreatedAt);
+}
