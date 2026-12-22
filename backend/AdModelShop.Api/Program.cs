@@ -18,6 +18,7 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(
             new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper));
     });
+builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
@@ -35,6 +36,7 @@ builder.Services.AddOptions<LoginLockoutOptions>()
     .ValidateOnStart();
 // 失敗次數要跨請求保存，所以是 Singleton
 builder.Services.AddSingleton<ILoginAttemptTracker, InMemoryLoginAttemptTracker>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
