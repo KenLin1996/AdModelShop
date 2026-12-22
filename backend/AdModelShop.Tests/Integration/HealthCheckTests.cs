@@ -10,7 +10,7 @@ public class HealthCheckTests(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {
     [Fact]
-    public async Task Health_端點回傳200()
+    public async Task Health_ReturnsOk()
     {
         var client = factory.CreateClient();
 
