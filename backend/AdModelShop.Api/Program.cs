@@ -42,6 +42,7 @@ builder.Services.AddOptions<ShopOptions>()
     .ValidateOnStart();
 
 builder.Services.AddJwtAuthentication();
+builder.Services.AddCreateOrderRateLimiting();
 
 builder.Services.AddOptions<LoginLockoutOptions>()
     .BindConfiguration(LoginLockoutOptions.SectionName)
@@ -84,6 +85,8 @@ app.UseHttpsRedirection();
 // 順序不能反：先辨識「你是誰」，才能判斷「你能不能做」
 app.UseAuthentication();
 app.UseAuthorization();
+// 放在驗證之後：要先知道是哪位使用者，才能依使用者計算次數；未登入的請求在授權就先被擋下
+app.UseRateLimiter();
 
 app.MapControllers();
 

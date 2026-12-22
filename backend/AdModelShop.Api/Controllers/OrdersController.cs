@@ -3,6 +3,7 @@ using AdModelShop.Api.Dtos;
 using AdModelShop.Api.Infrastructure;
 using AdModelShop.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace AdModelShop.Api.Controllers;
 
@@ -32,6 +33,7 @@ public sealed class OrdersController(OrderService orderService) : ControllerBase
 
     /// <summary>Step 3：建立訂單。前端在進入確認頁時產生 Idempotency-Key，重試時沿用同一個。</summary>
     [HttpPost]
+    [EnableRateLimiting(RateLimitingSetup.CreateOrderPolicy)]
     [ProducesResponseType<OrderResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
