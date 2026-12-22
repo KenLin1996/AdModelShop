@@ -17,8 +17,21 @@ builder.Services.AddControllers()
         // enum 以大寫底線字串輸出（例：SOLD_OUT），前端不用記數字代表什麼
         options.JsonSerializerOptions.Converters.Add(
             new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper));
+        // JSON 格式錯誤時不回傳解析器的內部訊息，只說明哪個欄位有問題
+        options.AllowInputFormatterExceptionMessages = false;
     });
-builder.Services.AddProblemDetails();
+builder.Services.AddProblemDetails(options =>
+{
+    options.CustomizeProblemDetails = context =>
+    {
+        // 格式驗證失敗的預設標題是英文，統一改成中文；各欄位的錯誤訊息由 DTO 的 ErrorMessage 提供
+        if (context.ProblemDetails is HttpValidationProblemDetails)
+        {
+            context.ProblemDetails.Title = "輸入資料格式不正確";
+        }
+    };
+});
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
@@ -49,6 +62,9 @@ builder.Services.AddSingleton<IProductRepository>(sp =>
 builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
 
 var app = builder.Build();
+
+// 放在最前面，後面任何一個環節丟出的例外都會被接住
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
