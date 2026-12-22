@@ -4,6 +4,7 @@ using AdModelShop.Api.Domain;
 using AdModelShop.Api.Infrastructure;
 using AdModelShop.Api.Options;
 using AdModelShop.Api.Repositories;
+using AdModelShop.Api.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
@@ -27,6 +28,13 @@ builder.Services.AddOptions<ShopOptions>()
     .ValidateOnStart();
 
 builder.Services.AddJwtAuthentication();
+
+builder.Services.AddOptions<LoginLockoutOptions>()
+    .BindConfiguration(LoginLockoutOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+// 失敗次數要跨請求保存，所以是 Singleton
+builder.Services.AddSingleton<ILoginAttemptTracker, InMemoryLoginAttemptTracker>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
