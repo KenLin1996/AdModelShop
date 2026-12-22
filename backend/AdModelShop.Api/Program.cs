@@ -60,6 +60,8 @@ builder.Services.AddSingleton<IUserRepository>(sp =>
 builder.Services.AddSingleton<IProductRepository>(sp =>
     new InMemoryProductRepository(SeedData.CreateProducts(sp.GetRequiredService<IOptions<ShopOptions>>().Value)));
 builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
+// 已購數量與庫存要跨請求共用，並由同一個執行個體的鎖保護，所以是 Singleton
+builder.Services.AddSingleton<IStockService, InMemoryStockService>();
 
 var app = builder.Build();
 
