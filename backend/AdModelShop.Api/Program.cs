@@ -1,10 +1,39 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using AdModelShop.Api.Domain;
+using AdModelShop.Api.Options;
+using AdModelShop.Api.Repositories;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        // enum 以大寫底線字串輸出（例：SOLD_OUT），前端不用記數字代表什麼
+        options.JsonSerializerOptions.Converters.Add(
+            new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseUpper));
+    });
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+
+// 設定值不合法時讓程式在啟動就失敗，而不是等到使用者下單才出錯
+builder.Services.AddOptions<ShopOptions>()
+    .BindConfiguration(ShopOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// 記憶體資料要在整個程式期間共用同一份，所以註冊為 Singleton
+builder.Services.AddSingleton<IUserRepository>(sp =>
+    new InMemoryUserRepository(SeedData.CreateUsers(sp.GetRequiredService<IPasswordHasher<User>>())));
+builder.Services.AddSingleton<IProductRepository>(sp =>
+    new InMemoryProductRepository(SeedData.CreateProducts(sp.GetRequiredService<IOptions<ShopOptions>>().Value)));
+builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
 
 var app = builder.Build();
 
