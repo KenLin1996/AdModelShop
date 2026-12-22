@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
 
 namespace AdModelShop.Tests.Integration;
 
@@ -11,9 +15,15 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
 {
     public const string SigningKey = "integration-test-signing-key-not-for-production-0123456789";
 
+    // 固定在 P004 開賣（2027-01-01）之前。用真實時間的話，到了開賣日「尚未開賣」的測試就會突然失敗
+    public static readonly DateTimeOffset StartTime = new(2026, 12, 22, 10, 0, 0, TimeSpan.FromHours(8));
+
+    public FakeTimeProvider Time { get; } = new(StartTime);
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("Jwt:SigningKey", SigningKey);
+        builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time)));
     }
 }

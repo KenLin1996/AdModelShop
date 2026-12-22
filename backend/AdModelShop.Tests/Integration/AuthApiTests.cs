@@ -94,6 +94,24 @@ public class AuthApiTests(TestWebApplicationFactory factory) : IClassFixture<Tes
     }
 
     [Fact]
+    public async Task Me_AfterTokenExpires_ReturnsUnauthorized()
+    {
+        // 會調整時間，用獨立的測試主機避免影響其他測試
+        await using var isolatedFactory = new TestWebApplicationFactory();
+        var client = isolatedFactory.CreateClient();
+        var token = await LoginAndGetTokenAsync(client, "member@example.com", "Demo5678");
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        isolatedFactory.Time.Advance(TimeSpan.FromMinutes(14));
+        var beforeExpiry = await client.GetAsync("/api/auth/me");
+        isolatedFactory.Time.Advance(TimeSpan.FromMinutes(2));
+        var afterExpiry = await client.GetAsync("/api/auth/me");
+
+        Assert.Equal(HttpStatusCode.OK, beforeExpiry.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, afterExpiry.StatusCode);
+    }
+
+    [Fact]
     public async Task Me_WithoutToken_ReturnsUnauthorized()
     {
         var client = factory.CreateClient();
