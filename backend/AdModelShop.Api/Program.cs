@@ -1,5 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AdModelShop.Api.Domain;
+using AdModelShop.Api.Repositories;
+using Microsoft.AspNetCore.Identity;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +16,15 @@ builder.Services.AddControllers()
     });
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// 記憶體資料要在整個程式期間共用同一份，所以註冊為 Singleton
+builder.Services.AddSingleton<IUserRepository>(sp =>
+    new InMemoryUserRepository(SeedData.CreateUsers(sp.GetRequiredService<IPasswordHasher<User>>())));
+builder.Services.AddSingleton<IProductRepository>(_ =>
+    new InMemoryProductRepository(SeedData.CreateProducts()));
+builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
 
 var app = builder.Build();
 
