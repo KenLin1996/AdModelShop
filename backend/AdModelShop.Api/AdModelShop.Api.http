@@ -43,3 +43,39 @@ Content-Type: application/json
 }
 
 ###
+
+# 商品清單
+GET {{AdModelShop.Api_HostAddress}}/api/products
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+# 單一商品：含目前登入者的已購數量與剩餘可買數量
+GET {{AdModelShop.Api_HostAddress}}/api/products/P004
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+# Step 2 檢核通過：小計滿 2,000 免運
+POST {{AdModelShop.Api_HostAddress}}/api/orders/validate
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "productCode": "P001",
+  "quantity": 2
+}
+
+###
+
+# Step 2 檢核失敗：P004 尚未開賣，且超過每人限購 2 個（422，列出全部原因）
+POST {{AdModelShop.Api_HostAddress}}/api/orders/validate
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "productCode": "P004",
+  "quantity": 3
+}
+
+###
