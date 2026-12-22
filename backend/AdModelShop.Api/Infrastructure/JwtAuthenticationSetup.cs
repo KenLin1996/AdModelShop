@@ -24,7 +24,7 @@ public static class JwtAuthenticationSetup
 
         // 透過 Options 設定 JwtBearer，等到 DI 建好才讀 JwtOptions，測試覆寫的設定也能生效
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-            .Configure<IOptions<JwtOptions>>((bearer, jwtOptions) =>
+            .Configure<IOptions<JwtOptions>, TimeProvider>((bearer, jwtOptions, timeProvider) =>
             {
                 var jwt = jwtOptions.Value;
 
@@ -39,6 +39,10 @@ public static class JwtAuthenticationSetup
                     NameClaimType = JwtRegisteredClaimNames.Name,
                     // 預設容許 5 分鐘時間誤差，會讓 15 分鐘的 token 實際可用 20 分鐘
                     ClockSkew = TimeSpan.FromSeconds(30),
+                    // 內建的到期判斷固定使用系統時間，與簽發用的 TimeProvider 不一致；
+                    // 改用同一個時鐘，測試換成假時間時才能驗證「過期後被拒絕」
+                    LifetimeValidator = (notBefore, expires, _, parameters) =>
+                        IsWithinLifetime(timeProvider.GetUtcNow().UtcDateTime, notBefore, expires, parameters.ClockSkew),
                 };
             });
 
@@ -48,6 +52,12 @@ public static class JwtAuthenticationSetup
 
         return services;
     }
+
+    // 沒有到期時間的 token 一律拒絕，避免永久有效的 token
+    public static bool IsWithinLifetime(DateTime utcNow, DateTime? notBefore, DateTime? expires, TimeSpan clockSkew) =>
+        expires is { } expiresAt
+        && utcNow < expiresAt + clockSkew
+        && (notBefore is not { } notBeforeAt || utcNow >= notBeforeAt - clockSkew);
 
     public static SymmetricSecurityKey CreateSigningKey(string signingKey) =>
         new(Encoding.UTF8.GetBytes(signingKey));
