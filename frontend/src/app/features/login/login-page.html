@@ -1,0 +1,74 @@
+<section class="login" aria-labelledby="login-title">
+  <h1 id="login-title">會員登入</h1>
+
+  @if (reason() === 'expired') {
+    <p class="alert alert-info" role="status">登入已逾時，請重新登入。</p>
+  }
+
+  <form class="login-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-field">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="username"
+        [attr.aria-invalid]="showError(form.controls.email)"
+        [attr.aria-describedby]="showError(form.controls.email) ? 'email-error' : null"
+      />
+      @if (showError(form.controls.email)) {
+        <p id="email-error" class="field-error">
+          @if (form.controls.email.hasError('required')) {
+            請輸入 Email
+          } @else {
+            Email 格式不正確
+          }
+        </p>
+      }
+    </div>
+
+    <div class="form-field">
+      <label for="password">密碼</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        [attr.aria-invalid]="showError(form.controls.password)"
+        [attr.aria-describedby]="showError(form.controls.password) ? 'password-error' : 'password-hint'"
+      />
+      @if (showError(form.controls.password)) {
+        <p id="password-error" class="field-error">
+          @if (form.controls.password.hasError('required')) {
+            請輸入密碼
+          } @else {
+            密碼須為 6～16 碼英數混合
+          }
+        </p>
+      } @else {
+        <p id="password-hint" class="hint">6～16 碼英數混合，英文區分大小寫</p>
+      }
+    </div>
+
+    <!-- aria-live：錯誤訊息出現時，螢幕閱讀器會念出來 -->
+    <div aria-live="polite">
+      @if (errorMessage(); as message) {
+        <p class="alert alert-error">{{ message }}</p>
+      }
+    </div>
+
+    <button type="submit" class="button button-primary" [disabled]="submitting()">
+      {{ submitting() ? '登入中…' : '登入' }}
+    </button>
+  </form>
+
+  <details class="demo-accounts">
+    <summary>示範帳號</summary>
+    <dl>
+      <dt>VIP 會員（可購買會員限定商品）</dt>
+      <dd>vip&#64;example.com ／ Demo1234</dd>
+      <dt>一般會員</dt>
+      <dd>member&#64;example.com ／ Demo5678</dd>
+    </dl>
+  </details>
+</section>

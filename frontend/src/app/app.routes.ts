@@ -1,3 +1,22 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth/auth.guard';
 
-export const routes: Routes = [];
+// 每個頁面都用 loadComponent 延遲載入：使用者進到該頁才下載那一頁的程式碼
+export const routes: Routes = [
+  {
+    path: 'login',
+    title: '會員登入｜燈的模型選物店',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'products',
+    title: '商品列表｜燈的模型選物店',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/products/product-list-page').then((m) => m.ProductListPage),
+  },
+  { path: '', pathMatch: 'full', redirectTo: 'products' },
+  // 不存在的網址導到商品列表；未登入時再由 authGuard 導回登入頁
+  { path: '**', redirectTo: 'products' },
+];
