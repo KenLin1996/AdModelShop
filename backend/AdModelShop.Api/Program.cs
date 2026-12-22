@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AdModelShop.Api.Domain;
+using AdModelShop.Api.Infrastructure;
 using AdModelShop.Api.Options;
 using AdModelShop.Api.Repositories;
 using Microsoft.AspNetCore.Identity;
@@ -25,6 +26,8 @@ builder.Services.AddOptions<ShopOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddJwtAuthentication();
+
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
@@ -40,17 +43,19 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     // OpenAPI 文件：/openapi/v1.json；Scalar 介面：/scalar
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
 
+// 順序不能反：先辨識「你是誰」，才能判斷「你能不能做」
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 
 // 健康檢查：Docker 與 CI 用來確認服務是否啟動
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();
