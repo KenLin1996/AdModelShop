@@ -3,3 +3,43 @@
 GET {{AdModelShop.Api_HostAddress}}/health
 
 ###
+
+# 登入成功（VIP 會員）；下方請求會沿用這次回傳的 token
+# @name login
+POST {{AdModelShop.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "vip@example.com",
+  "password": "Demo1234"
+}
+
+###
+
+# 查詢目前登入的使用者
+GET {{AdModelShop.Api_HostAddress}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+###
+
+# 密碼錯誤：連續送 3 次會鎖定 15 分鐘（429），帳號不存在時回應相同
+POST {{AdModelShop.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "member@example.com",
+  "password": "Wrong123"
+}
+
+###
+
+# 格式錯誤：400 並列出各欄位的錯誤
+POST {{AdModelShop.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "password": "123"
+}
+
+###
