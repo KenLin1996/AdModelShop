@@ -24,6 +24,9 @@ public class TestWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("Jwt:SigningKey", SigningKey);
+        // 放寬下單限流：併發測試要測的是庫存與限購，不能被限流擋掉；限流本身另有測試
+        builder.UseSetting("RateLimit:CreateOrder:TokenLimit", "100000");
+        builder.UseSetting("RateLimit:CreateOrder:TokensPerPeriod", "100000");
         builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Time)));
     }
 }
