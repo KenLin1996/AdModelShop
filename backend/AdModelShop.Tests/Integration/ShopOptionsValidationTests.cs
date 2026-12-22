@@ -1,10 +1,9 @@
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Options;
 
 namespace AdModelShop.Tests.Integration;
 
-public class ShopOptionsValidationTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class ShopOptionsValidationTests(TestWebApplicationFactory factory)
+    : IClassFixture<TestWebApplicationFactory>
 {
     [Fact]
     public void Startup_NegativeShippingFee_FailsValidation()
