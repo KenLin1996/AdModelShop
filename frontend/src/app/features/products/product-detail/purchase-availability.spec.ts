@@ -25,13 +25,25 @@ describe('purchase-availability', () => {
     expect(purchaseBlockReason(makeProductDetail({ vipOnly: true }), 'VIP')).toBeNull();
   });
 
-  it('purchaseBlockReason_multipleReasons_returnsFirstByBackendOrder', () => {
+  it('purchaseBlockReason_vipOnlyAndNotOnSaleForRegular_returnsMemberOnlyFirst', () => {
     const product = makeProductDetail({
       status: 'NOT_ON_SALE_YET',
       vipOnly: true,
       remainingLimit: 0,
     });
 
-    expect(purchaseBlockReason(product, 'REGULAR')).toBe('NOT_ON_SALE_YET');
+    expect(purchaseBlockReason(product, 'REGULAR')).toBe('MEMBER_ONLY');
+  });
+
+  it('purchaseBlockReason_soldOutAndNotOnSale_returnsSoldOutFirst', () => {
+    const product = makeProductDetail({ status: 'NOT_ON_SALE_YET', stock: 0 });
+
+    expect(purchaseBlockReason(product, 'VIP')).toBe('SOLD_OUT');
+  });
+
+  it('purchaseBlockReason_notOnSaleAndLimitReached_returnsNotOnSaleFirst', () => {
+    const product = makeProductDetail({ status: 'NOT_ON_SALE_YET', remainingLimit: 0 });
+
+    expect(purchaseBlockReason(product, 'VIP')).toBe('NOT_ON_SALE_YET');
   });
 });

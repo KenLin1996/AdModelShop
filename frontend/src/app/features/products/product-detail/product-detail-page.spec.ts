@@ -82,12 +82,29 @@ describe('ProductDetailPage', () => {
     });
   });
 
-  it('vipOnlyForRegularMember_showsReasonAndDisablesForm', async () => {
-    await render(makeProductDetail({ vipOnly: true }), 'REGULAR');
+  it('vipOnlyForRegularMember_replacesFormWithReasonAndCategoryLink', async () => {
+    await render(makeProductDetail({ vipOnly: true, category: 'TANK' }), 'REGULAR');
 
-    expect(element.textContent).toContain('此商品限 VIP 會員購買');
-    expect(input().disabled).toBe(true);
-    expect(submitButton().disabled).toBe(true);
+    expect(element.querySelector('.blocked')?.textContent).toContain('此商品限 VIP 會員購買');
+    expect(element.querySelector('form')).toBeNull();
+    const link = element.querySelector<HTMLAnchorElement>('.blocked a');
+    expect(link?.textContent).toContain('看看其他戰車');
+    expect(link?.getAttribute('href')).toBe('/products?category=tank');
+  });
+
+  it('vipOnlyNotOnSaleForRegularMember_showsMemberOnlyFirst', async () => {
+    await render(
+      makeProductDetail({
+        vipOnly: true,
+        status: 'NOT_ON_SALE_YET',
+        saleStartsAt: '2027-01-15T02:00:00+00:00',
+      }),
+      'REGULAR',
+    );
+
+    expect(element.querySelector('.notice-title')?.textContent).toContain('VIP 會員限定');
+    // 開賣時間仍列在下方規格表，使用者知道什麼時候開賣
+    expect(element.querySelector('.specs')?.textContent).toContain('2027/01/15 10:00');
   });
 
   it('notOnSaleYet_showsSaleTimeInTaiwanTime', async () => {
@@ -95,7 +112,38 @@ describe('ProductDetailPage', () => {
       makeProductDetail({ status: 'NOT_ON_SALE_YET', saleStartsAt: '2027-01-01T02:00:00+00:00' }),
     );
 
-    expect(element.textContent).toContain('2027/01/01 10:00');
+    expect(element.querySelector('.blocked')?.textContent).toContain('2027/01/01 10:00');
+  });
+
+  it('limitReached_showsPurchasedQuantity', async () => {
+    await render(makeProductDetail({ purchaseLimit: 2, purchasedQuantity: 2, remainingLimit: 0 }));
+
+    expect(element.querySelector('.notice-title')?.textContent).toContain('已達購買上限');
+    expect(element.querySelector('.stock-info')?.textContent).toContain('您已購買');
+  });
+
+  it('stepper_staysWithinOneAndMax', async () => {
+    await render(makeProductDetail({ remainingLimit: 2 }));
+    const [minus, plus] = Array.from(element.querySelectorAll<HTMLButtonElement>('.step'));
+
+    expect(minus.disabled).toBe(true);
+    plus.click();
+    await fixture.whenStable();
+    expect(input().value).toBe('2');
+    expect(plus.disabled).toBe(true);
+
+    minus.click();
+    await fixture.whenStable();
+    expect(input().value).toBe('1');
+  });
+
+  it('specs_hideSaleTimeWhenProductHasNone', async () => {
+    await render(makeProductDetail({ code: 'P002', scale: '1/72', saleStartsAt: null }));
+
+    const specs = element.querySelector('.specs')?.textContent ?? '';
+    expect(specs).toContain('P002');
+    expect(specs).toContain('1/72');
+    expect(specs).not.toContain('開賣時間');
   });
 
   it('notFound_showsMessageWithoutRetry', async () => {

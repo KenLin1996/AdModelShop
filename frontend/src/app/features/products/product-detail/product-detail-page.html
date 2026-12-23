@@ -1,4 +1,17 @@
-<a class="back-link" routerLink="/products">← 回商品列表</a>
+<!-- 中間的類別可以點，回到篩選好的列表，不會像「回商品列表」那樣把篩選條件清掉 -->
+<nav class="breadcrumb" aria-label="麵包屑">
+  <ol>
+    <li><a routerLink="/products">商品列表</a></li>
+    @if (product(); as item) {
+      <li>
+        <a routerLink="/products" [queryParams]="{ category: categoryParam(item.category) }">{{
+          categoryLabels[item.category]
+        }}</a>
+      </li>
+      <li aria-current="page">{{ item.name }}</li>
+    }
+  </ol>
+</nav>
 
 <div aria-live="polite">
   @switch (state()) {
@@ -18,21 +31,17 @@
         <article class="detail">
           <div class="image-frame">
             <img [ngSrc]="item.imageUrl" width="640" height="480" priority [alt]="item.name" />
-            @if (item.vipOnly) {
-              <span class="badge-vip">VIP 會員限定</span>
-            }
+            <app-product-badges [product]="item" />
           </div>
 
+          <!-- 右側購買區：只放「決定要不要買」需要的資訊，描述商品本身的資訊放到下方 -->
           <div class="info">
-            <p class="tags">
-              <span>{{ categoryLabels[item.category] }}</span>
-              <span>{{ item.scale }}</span>
-              <span>{{ statusLabels[item.status] }}</span>
-            </p>
+            <p class="category">{{ categoryLabels[item.category] }}</p>
             <h1>{{ item.name }}</h1>
             <p class="price">NT$ {{ item.price | number: '1.0-0' }}</p>
 
-            <dl class="facts">
+            <!-- 欄位名稱靠左、數值靠右，一行一項，比擠在同一行好掃讀 -->
+            <dl class="stock-info">
               <div>
                 <dt>剩餘庫存</dt>
                 <dd>{{ item.stock | number }} 盒</dd>
@@ -41,68 +50,138 @@
                 <dt>每人限購</dt>
                 <dd>{{ item.purchaseLimit }} 盒</dd>
               </div>
-              <div>
-                <dt>您已購買</dt>
-                <dd>{{ item.purchasedQuantity }} 盒</dd>
-              </div>
+              @if (item.purchasedQuantity > 0) {
+                <div>
+                  <dt>您已購買</dt>
+                  <dd>{{ item.purchasedQuantity }} 盒</dd>
+                </div>
+              }
             </dl>
 
-            @switch (blockReason()) {
-              @case ('NOT_ON_SALE_YET') {
-                <p class="alert alert-info">
-                  尚未開賣，將於
-                  {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }}
-                  開賣。
-                </p>
-              }
-              @case ('SOLD_OUT') {
-                <p class="alert alert-info">此商品已售完。</p>
-              }
-              @case ('MEMBER_ONLY') {
-                <p class="alert alert-info">此商品限 VIP 會員購買。</p>
-              }
-              @case ('LIMIT_REACHED') {
-                <p class="alert alert-info">
-                  您已購買 {{ item.purchasedQuantity }} 盒，已達每人限購數量。
-                </p>
-              }
-            }
-
-            <form class="order-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-              <div class="form-field">
-                <label for="quantity">購買數量</label>
-                <input
-                  id="quantity"
-                  type="number"
-                  inputmode="numeric"
-                  min="1"
-                  [max]="maxQuantity()"
-                  step="1"
-                  formControlName="quantity"
-                  [attr.aria-invalid]="quantity.touched && quantity.invalid"
-                  aria-describedby="quantity-hint"
-                />
-                @if (quantity.touched && quantity.errors; as errors) {
-                  <p id="quantity-hint" class="field-error">
-                    @if (errors['required']) {
-                      請輸入購買數量
-                    } @else if (errors['integer']) {
-                      請輸入整數
-                    } @else if (errors['min']) {
-                      至少購買 1 盒
-                    } @else if (errors['maxPurchasable']) {
-                      最多只能購買 {{ errors['maxPurchasable'].max }} 盒
-                    }
-                  </p>
-                } @else if (!blockReason()) {
-                  <p id="quantity-hint" class="hint">最多可購買 {{ maxQuantity() }} 盒</p>
+            <!-- 購買區：能買時是數量與按鈕，不能買時換成原因說明＋繼續購物，位置不變 -->
+            @if (blockReason(); as reason) {
+              <div class="purchase-box surface blocked notice-{{ reason }}">
+                @switch (reason) {
+                  @case ('NOT_ON_SALE_YET') {
+                    <p class="notice-title">尚未開賣</p>
+                    <p>
+                      將於
+                      {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }}
+                      開賣，屆時再回來購買。
+                    </p>
+                  }
+                  @case ('SOLD_OUT') {
+                    <p class="notice-title">已售完</p>
+                    <p>此商品已全數售出。</p>
+                  }
+                  @case ('MEMBER_ONLY') {
+                    <p class="notice-title">VIP 會員限定</p>
+                    <p>此商品限 VIP 會員購買。</p>
+                  }
+                  @case ('LIMIT_REACHED') {
+                    <p class="notice-title">已達購買上限</p>
+                    <p>
+                      此商品每人限購 {{ item.purchaseLimit }} 盒，您已購買
+                      {{ item.purchasedQuantity }} 盒。
+                    </p>
+                  }
                 }
+                <!-- 買不到時帶使用者去看同類別的其他商品，保留類別篩選，比回到全部商品更接近原本的興趣 -->
+                <a
+                  class="button button-secondary"
+                  routerLink="/products"
+                  [queryParams]="{ category: categoryParam(item.category) }"
+                  >看看其他{{ categoryLabels[item.category] }}</a
+                >
               </div>
+            } @else {
+              <form
+                class="purchase-box surface"
+                [formGroup]="form"
+                (ngSubmit)="submit()"
+                novalidate
+              >
+                <div class="form-field">
+                  <label for="quantity">購買數量</label>
+                  <!-- 加減按鈕方便手機操作，中間仍保留輸入框可以直接打數字 -->
+                  <div class="stepper">
+                    <button
+                      type="button"
+                      class="step"
+                      aria-label="減少數量"
+                      aria-controls="quantity"
+                      [disabled]="quantity.value <= 1"
+                      (click)="changeQuantity(-1)"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="quantity"
+                      type="number"
+                      inputmode="numeric"
+                      min="1"
+                      [max]="maxQuantity()"
+                      step="1"
+                      formControlName="quantity"
+                      [attr.aria-invalid]="quantity.touched && quantity.invalid"
+                      aria-describedby="quantity-hint"
+                    />
+                    <button
+                      type="button"
+                      class="step"
+                      aria-label="增加數量"
+                      aria-controls="quantity"
+                      [disabled]="quantity.value >= maxQuantity()"
+                      (click)="changeQuantity(1)"
+                    >
+                      +
+                    </button>
+                  </div>
+                  @if (quantity.touched && quantity.errors; as errors) {
+                    <p id="quantity-hint" class="field-error">
+                      @if (errors['required']) {
+                        請輸入購買數量
+                      } @else if (errors['integer']) {
+                        請輸入整數
+                      } @else if (errors['min']) {
+                        至少購買 1 盒
+                      } @else if (errors['maxPurchasable']) {
+                        最多只能購買 {{ errors['maxPurchasable'].max }} 盒
+                      }
+                    </p>
+                  } @else {
+                    <p id="quantity-hint" class="hint">最多可購買 {{ maxQuantity() }} 盒</p>
+                  }
+                </div>
 
-              <button type="submit" class="button button-primary" [disabled]="blockReason()">
-                下一步：確認訂單
-              </button>
-            </form>
+                <button type="submit" class="button button-primary">下一步：確認訂單</button>
+              </form>
+            }
+          </div>
+
+          <!-- 下方資訊區：描述商品本身。之後要加商品說明或新的規格，都加在這裡 -->
+          <div class="more">
+            <section aria-labelledby="specs-title">
+              <h2 id="specs-title">商品規格</h2>
+              <dl class="specs">
+                @for (spec of specs(); track spec.label) {
+                  <div>
+                    <dt>{{ spec.label }}</dt>
+                    <dd>{{ spec.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </section>
+
+            <section aria-labelledby="notes-title">
+              <h2 id="notes-title">購買須知</h2>
+              <ul class="notes">
+                <li>本商品為未組裝的模型套件，需自行組裝與塗裝，不含工具與塗料。</li>
+                <li>限量商品售完不補貨，實際庫存以送出訂單當下為準。</li>
+                <li>每人限購數量包含先前已購買的數量。</li>
+                <li>本網站為作品集展示用途，不會實際付款或出貨。</li>
+              </ul>
+            </section>
           </div>
         </article>
       }

@@ -1,14 +1,8 @@
-.back-link {
-  display: inline-block;
-  margin-bottom: var(--space-4);
-  color: var(--color-primary);
-}
-
 .loading {
   color: var(--color-text-muted);
 }
 
-/* 手機上下排列，寬螢幕改成左圖右文 */
+/* 手機依序是圖片、購買區、下方資訊；寬螢幕上層左圖右購買區，下方資訊橫跨兩欄 */
 .detail {
   display: grid;
   gap: var(--space-6);
@@ -18,6 +12,10 @@
   .detail {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
+  }
+
+  .more {
+    grid-column: 1 / -1;
   }
 }
 
@@ -31,79 +29,183 @@ img {
   height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: var(--radius);
-}
-
-.badge-vip {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: var(--color-highlight-bg);
-  color: var(--color-highlight-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  border-radius: var(--radius-card);
 }
 
 .info {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.tags {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
+.category {
+  margin: 0 0 calc(-1 * var(--space-3));
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 
 h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--font-size-lg);
+  line-height: 1.4;
 }
 
 .price {
-  margin: 0;
-  font-size: 1.5rem;
+  margin: calc(-1 * var(--space-2)) 0 0;
+  font-size: var(--font-size-xl);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
+.stock-info,
+.specs {
   margin: 0;
+  border-top: 1px solid var(--color-border);
+  line-height: var(--line-height-compact);
 }
 
-.facts div {
+.stock-info div,
+.specs div {
   display: flex;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
 }
 
-.facts dt {
+.stock-info dt,
+.specs dt {
   color: var(--color-text-muted);
 }
 
-.facts dd {
+.stock-info dd,
+.specs dd {
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.alert {
-  margin: 0;
+/* 規格表欄位名稱固定寬度、數值靠左，欄位多時比左右對齊容易對照 */
+.specs div {
+  justify-content: flex-start;
 }
 
-.order-form {
+.specs dt {
+  flex: 0 0 6rem;
+}
+
+/* 購買區是頁面上唯一需要動作的地方，用白底卡片和其他資訊區隔 */
+.purchase-box {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  max-width: 20rem;
+  padding: var(--space-4);
+}
+
+.purchase-box .button {
+  width: 100%;
+}
+
+/* 不能購買時左側加色條：已售完用紅色（買不到），其他用橘色（條件未符合） */
+.blocked {
+  gap: var(--space-1);
+  border-left: 4px solid var(--color-warning);
+}
+
+.blocked p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.blocked .notice-title {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.blocked .button {
+  margin-top: var(--space-3);
+}
+
+.notice-SOLD_OUT {
+  border-left-color: var(--color-danger);
 }
 
 .hint {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
+}
+
+/* 數量：加減按鈕與輸入框連成一組 */
+.stepper {
+  display: flex;
+}
+
+.stepper input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 0;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+/* 已經有加減按鈕，隱藏瀏覽器內建的上下小箭頭，避免重複 */
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.step {
+  flex: none;
+  width: 2.75rem;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.step:first-child {
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.step:last-child {
+  border-left: 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.step:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* 下方資訊區 */
+.more {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (min-width: 48rem) {
+  .more {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-base);
+}
+
+.notes {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--color-text-muted);
 }
