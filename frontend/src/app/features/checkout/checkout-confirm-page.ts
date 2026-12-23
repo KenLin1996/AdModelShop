@@ -19,6 +19,7 @@ import {
   readProblemDetails,
   readRetryAfterSeconds,
 } from '../../core/api/problem-details';
+import { CheckoutSteps } from '../../shared/ui/checkout-steps';
 import { ErrorPanel } from '../../shared/ui/error-panel';
 import { OrderApi } from '../orders/order-api';
 import { Order, OrderRequest, OrderValidation } from '../orders/order.models';
@@ -36,7 +37,7 @@ const DEFAULT_RETRY_SECONDS = 5;
 
 @Component({
   selector: 'app-checkout-confirm-page',
-  imports: [RouterLink, ErrorPanel, OrderSummary],
+  imports: [RouterLink, ErrorPanel, OrderSummary, CheckoutSteps],
   templateUrl: './checkout-confirm-page.html',
   styleUrl: './checkout-confirm-page.css',
 })

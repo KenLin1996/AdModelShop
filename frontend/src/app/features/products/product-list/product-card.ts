@@ -1,11 +1,12 @@
 import { DatePipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATEGORY_LABELS, Product, STATUS_LABELS } from '../product.models';
+import { ProductBadges } from '../product-badges';
+import { CATEGORY_LABELS, Product } from '../product.models';
 
 @Component({
   selector: 'app-product-card',
-  imports: [NgOptimizedImage, RouterLink, DecimalPipe, DatePipe],
+  imports: [NgOptimizedImage, RouterLink, DecimalPipe, DatePipe, ProductBadges],
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',
 })
@@ -15,5 +16,4 @@ export class ProductCard {
   readonly priority = input(false);
 
   protected readonly categoryLabel = computed(() => CATEGORY_LABELS[this.product().category]);
-  protected readonly statusLabel = computed(() => STATUS_LABELS[this.product().status]);
 }

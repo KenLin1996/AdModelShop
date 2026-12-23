@@ -4,10 +4,13 @@ import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { ProductBadges } from '../product-badges';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ErrorPanel } from '../../../shared/ui/error-panel';
 import { ProductApi } from '../product-api';
-import { CATEGORY_LABELS, ProductDetail, STATUS_LABELS } from '../product.models';
+import { toCategoryParam } from '../product-list/product-filter';
+import { CATEGORY_LABELS, ProductDetail } from '../product.models';
+import { buildSpecs } from './product-specs';
 import { maxPurchasable, purchaseBlockReason } from './purchase-availability';
 import { integerValidator, maxPurchasableValidator } from './quantity-validators';
 
@@ -15,7 +18,15 @@ type LoadState = 'loading' | 'loaded' | 'not-found' | 'error';
 
 @Component({
   selector: 'app-product-detail-page',
-  imports: [ReactiveFormsModule, RouterLink, NgOptimizedImage, DecimalPipe, DatePipe, ErrorPanel],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    NgOptimizedImage,
+    DecimalPipe,
+    DatePipe,
+    ErrorPanel,
+    ProductBadges,
+  ],
   templateUrl: './product-detail-page.html',
   styleUrl: './product-detail-page.css',
 })
@@ -29,7 +40,7 @@ export class ProductDetailPage implements OnInit {
   readonly code = input.required<string>();
 
   protected readonly categoryLabels = CATEGORY_LABELS;
-  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly categoryParam = toCategoryParam;
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly product = signal<ProductDetail | null>(null);
@@ -37,6 +48,10 @@ export class ProductDetailPage implements OnInit {
   protected readonly maxQuantity = computed(() => {
     const product = this.product();
     return product ? maxPurchasable(product) : 0;
+  });
+  protected readonly specs = computed(() => {
+    const product = this.product();
+    return product ? buildSpecs(product) : [];
   });
   protected readonly blockReason = computed(() => {
     const product = this.product();
@@ -71,7 +86,8 @@ export class ProductDetailPage implements OnInit {
         next: (product) => {
           this.product.set(product);
           this.state.set('loaded');
-          this.syncFormWithProduct();
+          // 上限來自 API，資料到了以後依新的上限重新驗證目前的數量
+          this.quantity.updateValueAndValidity();
         },
         error: (error: HttpErrorResponse) =>
           this.state.set(error.status === 404 ? 'not-found' : 'error'),
@@ -80,7 +96,7 @@ export class ProductDetailPage implements OnInit {
 
   protected submit(): void {
     this.quantity.markAsTouched();
-    if (this.quantity.invalid || this.quantity.disabled) {
+    if (this.quantity.invalid) {
       return;
     }
     // 只帶商品與數量；金額、庫存一律由確認頁呼叫後端檢核取得，不從前端傳過去
@@ -89,13 +105,11 @@ export class ProductDetailPage implements OnInit {
     });
   }
 
-  /** 上限來自 API：資料到了以後重新驗證一次，不能買時停用輸入框。 */
-  private syncFormWithProduct(): void {
-    if (this.blockReason()) {
-      this.quantity.disable();
-    } else {
-      this.quantity.enable();
-      this.quantity.updateValueAndValidity();
-    }
+  /** 加減按鈕：以目前值為準加減 1，並限制在 1～可購買上限之間（輸入框打了小數或空白時也會被拉回整數）。 */
+  protected changeQuantity(delta: number): void {
+    const current = Math.round(Number(this.quantity.value)) || 1;
+    const next = Math.min(Math.max(current + delta, 1), Math.max(this.maxQuantity(), 1));
+    this.quantity.setValue(next);
+    this.quantity.markAsTouched();
   }
 }

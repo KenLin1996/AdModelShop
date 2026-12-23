@@ -9,3 +9,26 @@
   flex: 1;
   padding-block: var(--space-6);
 }
+
+/* 平常移出畫面外，用 Tab 鍵移到它時才出現在左上角，讓鍵盤使用者可以跳過頁首 */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 0 0 var(--radius) 0;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  text-decoration: none;
+  transform: translateY(-100%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* 主要內容只是跳轉的目的地，不需要畫出整塊焦點外框 */
+.main:focus {
+  outline: none;
+}

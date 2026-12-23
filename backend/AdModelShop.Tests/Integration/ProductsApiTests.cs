@@ -26,10 +26,11 @@ public class ProductsApiTests(TestWebApplicationFactory factory) : IClassFixture
         var statuses = body.RootElement.EnumerateArray().ToDictionary(
             product => product.GetProperty("code").GetString()!,
             product => product.GetProperty("status").GetString());
-        Assert.Equal(5, statuses.Count);
+        Assert.Equal(6, statuses.Count);
         Assert.Equal("ON_SALE", statuses["P001"]);
         Assert.Equal("NOT_ON_SALE_YET", statuses["P004"]);
         Assert.Equal("SOLD_OUT", statuses["P005"]);
+        Assert.Equal("NOT_ON_SALE_YET", statuses["P006"]);
     }
 
     [Fact]

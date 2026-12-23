@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { provideTaiwanTimeZone } from '../../core/time-zone';
 import { OrderPage } from './order-page';
 import { makeOrder } from './testing';
 
@@ -13,7 +14,12 @@ describe('OrderPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [OrderPage],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTaiwanTimeZone(),
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(OrderPage);

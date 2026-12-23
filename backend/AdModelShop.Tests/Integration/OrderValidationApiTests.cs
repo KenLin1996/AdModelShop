@@ -72,6 +72,17 @@ public class OrderValidationApiTests(TestWebApplicationFactory factory) : IClass
         Assert.Equal(["NOT_ON_SALE_YET", "PURCHASE_LIMIT_EXCEEDED"], await ReadErrorCodesAsync(response));
     }
 
+    // 前端依「永遠買不到優先」挑一個原因顯示，前提是後端把所有原因都回傳
+    [Fact]
+    public async Task Validate_VipOnlyProductNotOnSaleForMember_ReturnsBothCodes()
+    {
+        var client = await factory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+
+        var response = await client.PostAsJsonAsync(ValidatePath, new { productCode = "P006", quantity = 1 });
+
+        Assert.Equal(["NOT_ON_SALE_YET", "MEMBER_ONLY"], await ReadErrorCodesAsync(response));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(100)]

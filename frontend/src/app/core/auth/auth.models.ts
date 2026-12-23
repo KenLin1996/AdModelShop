@@ -1,11 +1,6 @@
 /** 對應後端 MemberTier 列舉（JSON 為大寫底線格式）。 */
 export type MemberTier = 'VIP' | 'REGULAR';
 
-export const MEMBER_TIER_LABELS: Record<MemberTier, string> = {
-  VIP: 'VIP 會員',
-  REGULAR: '一般會員',
-};
-
 export interface LoginRequest {
   email: string;
   password: string;

@@ -53,6 +53,13 @@ public static class SeedData
             Price = 1100m, Stock = 0, PurchaseLimit = 3, VipOnly = false, ImageUrl = "/images/p005.webp",
             SaleStartsAt = StartsAt("P005"),
         };
+        // VIP 限定又尚未開賣（會員先行預購），示範一般會員優先看到「VIP 限定」而不是開賣時間
+        yield return new Product
+        {
+            Code = "P006", Name = "1/350 二戰德國 俾斯麥號戰艦（會員先行版）", Category = ProductCategory.Battleship, Scale = "1/350",
+            Price = 3600m, Stock = 80, PurchaseLimit = 1, VipOnly = true, ImageUrl = "/images/p006.webp",
+            SaleStartsAt = StartsAt("P006"),
+        };
     }
 
     private static User CreateUser(

@@ -1,5 +1,5 @@
 @let item = product();
-<article class="card" [class.card-sold-out]="item.status === 'SOLD_OUT'">
+<article class="card surface" [class.card-sold-out]="item.status === 'SOLD_OUT'">
   <div class="image-frame">
     <img
       [ngSrc]="item.imageUrl"
@@ -8,17 +8,13 @@
       [priority]="priority()"
       [alt]="item.name"
     />
-    @if (item.vipOnly) {
-      <span class="badge badge-vip">VIP 會員限定</span>
-    }
+    <!-- 會影響能不能買的資訊放在圖片上，瀏覽時一眼看得到；「販售中」是正常狀態，不另外標示 -->
+    <app-product-badges [product]="item" />
   </div>
 
   <div class="body">
-    <p class="tags">
-      <span>{{ categoryLabel() }}</span>
-      <span>{{ item.scale }}</span>
-      <span class="status status-{{ item.status }}">{{ statusLabel() }}</span>
-    </p>
+    <!-- 比例已經寫在商品名稱裡，這裡只放類別 -->
+    <p class="category">{{ categoryLabel() }}</p>
 
     <h2 class="name">{{ item.name }}</h2>
     <p class="price">NT$ {{ item.price | number: '1.0-0' }}</p>
@@ -35,13 +31,22 @@
     </dl>
 
     @if (item.status === 'NOT_ON_SALE_YET' && item.saleStartsAt) {
-      <p class="sale-time">{{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }} 開賣</p>
+      <p class="sale-time">
+        <span class="label">開賣時間</span>
+        {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' }}（台灣時間）
+      </p>
     }
 
-    @if (item.status === 'SOLD_OUT') {
-      <span class="button button-secondary action" aria-disabled="true">已售完</span>
-    } @else {
-      <a class="button button-primary action" [routerLink]="['/products', item.code]">查看商品</a>
-    }
+    <!--
+      已售完也能進詳情頁看規格與說明，只把按鈕降為次要樣式；
+      「已售完」已經標在圖片上，詳情頁的購買區也會說明
+    -->
+    <a
+      class="button action"
+      [class.button-primary]="item.status !== 'SOLD_OUT'"
+      [class.button-secondary]="item.status === 'SOLD_OUT'"
+      [routerLink]="['/products', item.code]"
+      >查看商品</a
+    >
   </div>
 </article>

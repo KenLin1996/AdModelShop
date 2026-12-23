@@ -1,15 +1,70 @@
 <header class="site-header">
-  <div class="container site-header-inner">
-    <a class="brand" routerLink="/products">燈的模型選物店</a>
+  <div class="bar">
+    <a class="brand" routerLink="/products">
+      <app-brand-logo class="brand-logo" />
+      <span class="brand-text">
+        <span class="brand-name">AD 的模型選物店</span>
+        <small class="brand-tagline">限量模型搶購</small>
+      </span>
+    </a>
 
-    @if (user(); as currentUser) {
-      <div class="account">
-        <span class="account-name">
-          {{ currentUser.name }}
-          <span class="tier" [class.tier-vip]="currentUser.memberTier === 'VIP'">{{ tierLabel() }}</span>
-        </span>
-        <button type="button" class="button button-secondary" (click)="logout()">登出</button>
-      </div>
+    <!-- 只有登入後項目才多到需要收合；登入頁只有主題切換，直接顯示 -->
+    @if (user()) {
+      <button
+        #menuToggle
+        type="button"
+        class="menu-toggle"
+        aria-controls="site-menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="toggleMenu()"
+      >
+        <!-- 三條線用 CSS 轉成 X，比直接換字元多了過渡動畫，讓使用者看出兩個狀態的關係 -->
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="visually-hidden">選單</span>
+      </button>
     }
+
+    <div id="site-menu" class="menu" [class.collapsible]="user()" [class.open]="menuOpen()">
+      @if (user() && !inCheckout()) {
+        <!-- 結帳中不放導覽連結，避免使用者在送出前被帶離流程；標誌仍可回商品列表 -->
+        <nav class="nav" aria-label="主要選單">
+          <a routerLink="/products" routerLinkActive ariaCurrentWhenActive="page">商品</a>
+        </nav>
+      }
+
+      <div class="tools">
+        <!-- 只有兩種主題，按鈕直接切換到另一種，比下拉選單少一步 -->
+        <button
+          type="button"
+          class="theme-toggle"
+          [title]="theme.current() === 'dark' ? '切換為淺色' : '切換為深色'"
+          (click)="theme.toggle()"
+        >
+          <app-theme-icon [dark]="theme.current() === 'dark'" />
+          <span class="theme-toggle-text">{{
+            theme.current() === 'dark' ? '切換為淺色' : '切換為深色'
+          }}</span>
+        </button>
+
+        @if (user(); as currentUser) {
+          <div class="account">
+            <!--
+              VIP 只在名字前放皇冠，不另外顯示標籤；圖示看不到文字，
+              所以補上給螢幕閱讀器的「VIP 會員」與滑鼠提示，一般會員則只顯示名字
+            -->
+            <span class="account-name">
+              @if (currentUser.memberTier === 'VIP') {
+                <span class="vip-mark" title="VIP 會員">
+                  <app-crown-icon />
+                  <span class="visually-hidden">VIP 會員</span>
+                </span>
+              }
+              {{ currentUser.name }}
+            </span>
+            <button type="button" class="logout" (click)="logout()">登出</button>
+          </div>
+        }
+      </div>
+    </div>
   </div>
 </header>

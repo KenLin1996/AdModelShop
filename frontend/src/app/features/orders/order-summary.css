@@ -7,7 +7,9 @@ table {
   border-collapse: collapse;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
+  line-height: var(--line-height-compact);
+  font-variant-numeric: tabular-nums;
 }
 
 th,

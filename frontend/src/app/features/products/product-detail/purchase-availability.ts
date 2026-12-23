@@ -9,19 +9,23 @@ export function maxPurchasable(product: ProductDetail): number {
   return Math.max(0, Math.min(product.remainingLimit, product.stock));
 }
 
-/** 依後端檢核的順序判斷，只回傳最優先的一個原因，畫面上不用一次列出好幾條。 */
+/**
+ * 只回傳最優先的一個原因，畫面上不用一次列出好幾條。
+ * 「永遠買不到」的原因排在「暫時買不到」前面：一般會員看到 VIP 限定的預購商品時，
+ * 要先知道自己不能買，而不是記下開賣時間、到時候回來才發現被擋。
+ */
 export function purchaseBlockReason(
   product: ProductDetail,
   memberTier: MemberTier | null,
 ): PurchaseBlockReason | null {
-  if (product.status === 'NOT_ON_SALE_YET') {
-    return 'NOT_ON_SALE_YET';
+  if (product.vipOnly && memberTier !== 'VIP') {
+    return 'MEMBER_ONLY';
   }
   if (product.status === 'SOLD_OUT' || product.stock <= 0) {
     return 'SOLD_OUT';
   }
-  if (product.vipOnly && memberTier !== 'VIP') {
-    return 'MEMBER_ONLY';
+  if (product.status === 'NOT_ON_SALE_YET') {
+    return 'NOT_ON_SALE_YET';
   }
   if (product.remainingLimit <= 0) {
     return 'LIMIT_REACHED';
