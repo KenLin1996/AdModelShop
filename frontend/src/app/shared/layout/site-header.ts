@@ -1,12 +1,12 @@
 import { Component, computed, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MEMBER_TIER_LABELS } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 import { BrandLogo } from './brand-logo';
 
 @Component({
   selector: 'app-site-header',
-  imports: [RouterLink, BrandLogo],
+  imports: [RouterLink, RouterLinkActive, BrandLogo],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
 })

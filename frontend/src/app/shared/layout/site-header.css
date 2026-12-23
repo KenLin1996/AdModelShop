@@ -1,6 +1,6 @@
+/* 版面沿用模型工坊：上方店名與帳號放在頁面底色上，下方是深色導覽列 */
 .site-header {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
 }
 
 /* 手機：品牌與帳號上下排；寬螢幕：左右排 */
@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-3);
+  padding-block: var(--space-4) var(--space-3);
 }
 
 .brand {
@@ -67,4 +67,33 @@
 .tier-vip {
   background: var(--color-highlight-bg);
   color: var(--color-highlight-text);
+}
+
+.navbar {
+  background: var(--color-nav);
+  border-bottom: 3px solid var(--color-nav-line);
+}
+
+/* 項目變多時在手機上可以水平捲動；不隱藏捲軸，讓使用者看得出還有其他項目 */
+.navbar-inner {
+  display: flex;
+  overflow-x: auto;
+}
+
+.navbar a {
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-on-nav);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar a:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* 目前所在的頁面和下方內容同底色，看起來像接在一起的分頁標籤 */
+.navbar a[aria-current='page'] {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 700;
 }

@@ -12,10 +12,21 @@
       <div class="account">
         <span class="account-name">
           {{ currentUser.name }}
-          <span class="tier" [class.tier-vip]="currentUser.memberTier === 'VIP'">{{ tierLabel() }}</span>
+          <span class="tier" [class.tier-vip]="currentUser.memberTier === 'VIP'">{{
+            tierLabel()
+          }}</span>
         </span>
         <button type="button" class="button button-secondary" (click)="logout()">登出</button>
       </div>
     }
   </div>
+
+  <!-- 登入後才有可以前往的頁面；登入頁只顯示店名 -->
+  @if (user()) {
+    <nav class="navbar" aria-label="主要選單">
+      <div class="container navbar-inner">
+        <a routerLink="/products" routerLinkActive ariaCurrentWhenActive="page">商品列表</a>
+      </div>
+    </nav>
+  }
 </header>
