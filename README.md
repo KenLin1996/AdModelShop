@@ -37,11 +37,11 @@ docker compose up --build
 
 需要 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 與 [Node.js 22](https://nodejs.org/)。
 
-**後端**（<http://localhost:5080>）：JWT 簽章密鑰不放在 repo 裡，第一次啟動前用 user-secrets 設定一組至少 32 字元的字串。
+**後端**（<http://localhost:5080>）：JWT 簽章密鑰不放在 repo 裡，第一次啟動前用 user-secrets 設定一組隨機產生、至少 32 字元的密鑰（`openssl` 在 macOS、Linux 與 Windows 的 Git Bash 都可使用）。
 
 ```bash
 cd backend
-dotnet user-secrets set "Jwt:SigningKey" "local-dev-signing-key-at-least-32-characters" --project AdModelShop.Api
+dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)" --project AdModelShop.Api
 dotnet run --project AdModelShop.Api
 ```
 
@@ -191,7 +191,7 @@ AdModelShop/
 | 帳號列舉（試出哪些 Email 有註冊） | 帳號不存在與密碼錯誤回傳相同訊息 |
 | 密碼外洩 | 以 ASP.NET Core Identity 的 `PasswordHasher`（PBKDF2 加鹽）雜湊後儲存 |
 | Token 被盜用或偽造 | JWT 有效期 15 分鐘（時間誤差只容許 30 秒）；驗證簽章、發行者、對象與到期時間，只接受 HS256 演算法 |
-| 簽章密鑰外洩 | 密鑰不進 repo：本機用 user-secrets，部署用環境變數；未設定或少於 32 字元時拒絕啟動 |
+| 簽章密鑰外洩 | 正式密鑰不進 repo：本機用 user-secrets，部署用環境變數；未設定或少於 32 字元時拒絕啟動。repo 中只有明確標示用途的示範密鑰（`docker-compose.yml`，供一行指令啟動）與測試用密鑰 |
 | 越權查看他人訂單 | 使用者身分一律從 token 取得；查不到自己的訂單一律回 404，不透露訂單是否存在 |
 | 竄改金額 | 訂單請求只接受商品代號與數量，金額全部由後端計算 |
 | 輸入格式錯誤或惡意輸入 | 前後端都驗證，以後端為準（DataAnnotations 驗格式、Service 驗業務規則） |
