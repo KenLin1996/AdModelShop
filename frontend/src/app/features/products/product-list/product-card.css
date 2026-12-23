@@ -9,7 +9,7 @@
   overflow: hidden;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card);
 }
 
 .card-sold-out img {
@@ -35,8 +35,8 @@ img {
   left: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: 999px;
-  background: #f6e7b8;
-  color: #6b4e00;
+  background: var(--color-highlight-bg);
+  color: var(--color-highlight-text);
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -48,6 +48,7 @@ img {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
+  line-height: var(--line-height-compact);
 }
 
 .tags {
@@ -64,11 +65,11 @@ img {
 }
 
 .status-ON_SALE {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .status-NOT_ON_SALE_YET {
-  color: #8a5a00;
+  color: var(--color-warning);
 }
 
 .status-SOLD_OUT {
@@ -108,7 +109,7 @@ img {
 
 .sale-time {
   margin: 0;
-  color: #8a5a00;
+  color: var(--color-warning);
   font-size: 0.875rem;
 }
 

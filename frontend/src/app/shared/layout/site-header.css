@@ -42,6 +42,6 @@
 }
 
 .tier-vip {
-  background: #f6e7b8;
-  color: #6b4e00;
+  background: var(--color-highlight-bg);
+  color: var(--color-highlight-text);
 }

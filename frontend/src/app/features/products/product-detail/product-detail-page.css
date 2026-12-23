@@ -40,8 +40,8 @@ img {
   left: var(--space-2);
   padding: 0 var(--space-2);
   border-radius: 999px;
-  background: #f6e7b8;
-  color: #6b4e00;
+  background: var(--color-highlight-bg);
+  color: var(--color-highlight-text);
   font-size: 0.8125rem;
   font-weight: 600;
 }

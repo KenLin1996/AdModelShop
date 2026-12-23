@@ -31,8 +31,13 @@ app-category-filter {
 
 .skeleton {
   height: 24rem;
-  border-radius: var(--radius);
-  background: linear-gradient(90deg, #e8e6e0 25%, #f1efea 50%, #e8e6e0 75%);
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton) 25%,
+    var(--color-skeleton-shine) 50%,
+    var(--color-skeleton) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.2s ease-in-out infinite;
 }

@@ -1,17 +1,33 @@
 /* 全站共用的設計變數與基本樣式；各元件只寫自己的版面，顏色與間距都從這裡取，維持一致 */
+/*
+ * 色票沿用「模型工坊」網站，讓兩個網站看得出是同一個系列；
+ * 狀態色（成功／警告／錯誤）取自它的後台設計稿，前台的錯誤顏色是主色，購物流程需要一眼分辨，所以不沿用。
+ */
 :root {
-  --color-bg: #f5f4f0;
+  color-scheme: light dark;
+
+  --color-bg: #f2f4f6;
   --color-surface: #ffffff;
-  --color-text: #1f2328;
-  --color-text-muted: #5b616b;
-  --color-border: #d6d3cc;
-  --color-primary: #3d5a3a;
-  --color-primary-hover: #2e452c;
+  --color-band: #e5e9ed;
+  --color-text: #15191e;
+  --color-text-muted: #51585f;
+  --color-border: #d7dce1;
+  --color-primary: #1d5c86;
+  --color-primary-hover: #164a6c;
   --color-on-primary: #ffffff;
-  --color-danger: #b42318;
-  --color-danger-bg: #fdecea;
-  --color-info-bg: #eaf1f8;
-  --color-focus: #2563eb;
+  --color-nav: #22323f;
+  --color-nav-line: #13202a;
+  --color-on-nav: #ffffff;
+  --color-logo-accent: #8dc3e6;
+  --color-success: #2f6b3a;
+  --color-warning: #8a5a00;
+  --color-danger: #a32518;
+  --color-danger-bg: #fbeceb;
+  --color-info-bg: #e3edf5;
+  --color-highlight-bg: #f6e7b8;
+  --color-highlight-text: #6b4e00;
+  --color-skeleton: #e5e9ed;
+  --color-skeleton-shine: #f2f4f6;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -21,9 +37,38 @@
   --space-8: 2rem;
 
   --radius: 0.5rem;
+  --radius-card: 0.75rem;
   --content-width: 72rem;
-  --font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC',
-    'Microsoft JhengHei', sans-serif;
+  --font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif;
+  /* 內文行高沿用模型工坊（適合閱讀）；卡片、表格這類短資訊加數字的區塊用較緊的行高 */
+  --line-height-body: 1.75;
+  --line-height-compact: 1.5;
+}
+
+/* 跟隨系統的深色模式設定 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #13171a;
+    --color-surface: #1c2125;
+    --color-band: #232a30;
+    --color-text: #d9dde1;
+    --color-text-muted: #a2abb3;
+    --color-border: #30373d;
+    --color-primary: #7db8de;
+    --color-primary-hover: #9ccbe8;
+    --color-on-primary: #10161a;
+    --color-nav: #1b2730;
+    --color-nav-line: #0d151b;
+    --color-success: #7bbd88;
+    --color-warning: #e0b060;
+    --color-danger: #f08a7a;
+    --color-danger-bg: #3a1f1b;
+    --color-info-bg: #1d2a34;
+    --color-highlight-bg: #4a3b12;
+    --color-highlight-text: #f0d68a;
+    --color-skeleton: #232a30;
+    --color-skeleton-shine: #2c343b;
+  }
 }
 
 *,
@@ -42,7 +87,9 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-family);
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: var(--line-height-body);
+  letter-spacing: 0.01em;
 }
 
 h1,
@@ -58,8 +105,9 @@ img {
 
 /* 鍵盤操作時看得到目前焦點在哪裡 */
 :focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .container {
@@ -120,6 +168,7 @@ img {
   border-radius: var(--radius);
   font: inherit;
   background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .form-field input[aria-invalid='true'] {
