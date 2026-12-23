@@ -1,7 +1,7 @@
 import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { ProductApi } from './product-api';
+import { ProductApi } from '../product-api';
 import { CategoryFilter } from './category-filter';
 import { ProductCard } from './product-card';
 import {
@@ -10,7 +10,7 @@ import {
   parseCategoryParam,
   toCategoryParam,
 } from './product-filter';
-import { Product, ProductCategory } from './product.models';
+import { Product, ProductCategory } from '../product.models';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 

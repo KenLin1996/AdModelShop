@@ -4,7 +4,7 @@ import {
   parseCategoryParam,
   toCategoryParam,
 } from './product-filter';
-import { SAMPLE_PRODUCTS } from './testing';
+import { SAMPLE_PRODUCTS } from '../testing';
 
 describe('product-filter', () => {
   it.each([
