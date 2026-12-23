@@ -21,8 +21,11 @@ describe('ProductCard', () => {
 
     expect(element.textContent).toContain('NT$ 1,200');
     expect(element.textContent).toContain('300 盒');
-    expect(element.textContent).toContain('販售中');
-    expect(element.querySelector('a')?.getAttribute('href')).toBe('/products/P001');
+    // 「販售中」是正常狀態，不顯示標籤，只標示例外狀況
+    expect(element.querySelector('.badge')).toBeNull();
+    const link = element.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/products/P001');
+    expect(link?.classList).toContain('button-primary');
     expect(element.querySelector('img')?.getAttribute('alt')).toBe('1/35 二戰德軍 虎式戰車');
   });
 
@@ -38,13 +41,16 @@ describe('ProductCard', () => {
     );
 
     expect(element.textContent).toContain('尚未開賣');
-    expect(element.textContent).toContain('2027/01/01 10:00 開賣');
+    expect(element.querySelector('.sale-time')?.textContent).toContain('2027/01/01 10:00');
   });
 
-  it('soldOut_hasNoLinkAndShowsSoldOut', async () => {
+  it('soldOut_stillLinksToDetailWithSecondaryButton', async () => {
     const element = await render(makeProduct({ status: 'SOLD_OUT', stock: 0 }));
 
-    expect(element.querySelector('a')).toBeNull();
-    expect(element.querySelector('[aria-disabled="true"]')?.textContent).toContain('已售完');
+    expect(element.textContent).toContain('已售完');
+    const link = element.querySelector('a');
+    expect(link?.getAttribute('href')).toBe('/products/P001');
+    expect(link?.classList).toContain('button-secondary');
+    expect(link?.classList).not.toContain('button-primary');
   });
 });

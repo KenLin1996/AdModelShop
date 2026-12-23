@@ -3,13 +3,47 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/*
+ * 整張卡片都可以點：把「查看商品」連結的點擊範圍撐滿卡片，
+ * 頁面上仍然只有一個連結，螢幕閱讀器不會重複唸。已售完的卡片沒有連結，也就不會浮起。
+ */
+a.action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * 全站按鈕按下時會用 transform 往下壓，但元素有 transform 時會變成 ::after 的定位基準，
+ * 點擊範圍會在按下的瞬間縮回按鈕大小，放開時落在別的元素上就不算點擊。這個連結不套用按下效果。
+ */
+a.action:active {
+  transform: none;
+}
+
+.card:has(a.action):hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:has(a.action):hover {
+    transform: none;
+  }
 }
 
 .card-sold-out img {
@@ -29,18 +63,6 @@ img {
   object-fit: cover;
 }
 
-.badge-vip {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: var(--color-highlight-bg);
-  color: var(--color-highlight-text);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
 /* 內容撐滿卡片高度，讓同一列卡片的按鈕對齊在底部 */
 .body {
   display: flex;
@@ -51,39 +73,20 @@ img {
   line-height: var(--line-height-compact);
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.category {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-
-.status {
-  font-weight: 600;
-}
-
-.status-ON_SALE {
-  color: var(--color-success);
-}
-
-.status-NOT_ON_SALE_YET {
-  color: var(--color-warning);
-}
-
-.status-SOLD_OUT {
-  color: var(--color-danger);
+  font-size: var(--font-size-sm);
 }
 
 .name {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--font-size-base);
 }
 
 .price {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--font-size-lg);
   font-weight: 700;
 }
 
@@ -91,7 +94,7 @@ img {
   display: flex;
   gap: var(--space-4);
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 
 .facts div {
@@ -107,18 +110,23 @@ img {
   margin: 0;
 }
 
+/*
+ * 卡片文字只用兩種顏色：主要文字（名稱、價格、數值）與灰色（類別、欄位名稱）。
+ * 顏色只留給圖片上的狀態標籤和按鈕；「尚未開賣」已經由標籤表達，開賣時間不再用警告色。
+ */
 .sale-time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-1);
   margin: 0;
-  color: var(--color-warning);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
+}
+
+.sale-time .label {
+  color: var(--color-text-muted);
 }
 
 .action {
   margin-top: auto;
   text-decoration: none;
-}
-
-span.action {
-  cursor: default;
-  opacity: 0.6;
 }
