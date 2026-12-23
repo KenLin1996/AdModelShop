@@ -27,6 +27,14 @@ export class OrderApi {
     return this.http.get<Order[]>('/api/orders');
   }
 
+  /**
+   * 取消待付款的訂單，後端會加回庫存。已取消的訂單再取消一次會直接回傳該訂單，
+   * 所以重送是安全的，不需要 Idempotency-Key。
+   */
+  cancelOrder(id: string): Observable<Order> {
+    return this.http.post<Order>(`/api/orders/${encodeURIComponent(id)}/cancel`, null);
+  }
+
   /** 只能查自己的訂單；別人的或不存在的一律 404。 */
   getOrder(id: string): Observable<Order> {
     return this.http.get<Order>(`/api/orders/${encodeURIComponent(id)}`);

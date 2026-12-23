@@ -21,11 +21,12 @@ export interface OrderValidation extends OrderAmounts {
   remainingLimit: number;
 }
 
-/** 對應後端 OrderStatus；付款不在範圍內，目前只有「已成立（待付款）」。 */
-export type OrderStatus = 'PENDING_PAYMENT';
+/** 對應後端 OrderStatus；付款不在範圍內，訂單成立後是「待付款」，付款前可以取消。 */
+export type OrderStatus = 'PENDING_PAYMENT' | 'CANCELLED';
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: '已成立（待付款）',
+  CANCELLED: '已取消',
 };
 
 /** POST /api/orders 與 GET /api/orders/{id} 的回應。 */
