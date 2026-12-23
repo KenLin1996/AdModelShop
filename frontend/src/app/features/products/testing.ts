@@ -26,5 +26,11 @@ export const SAMPLE_PRODUCTS: Product[] = [
 ];
 
 export function makeProductDetail(overrides: Partial<ProductDetail> = {}): ProductDetail {
-  return { ...makeProduct(), purchasedQuantity: 0, remainingLimit: 3, ...overrides };
+  return {
+    ...makeProduct(),
+    purchasedQuantity: 0,
+    remainingLimit: 3,
+    shipping: { fee: 100, freeThreshold: 2000 },
+    ...overrides,
+  };
 }

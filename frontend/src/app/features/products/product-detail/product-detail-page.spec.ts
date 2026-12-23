@@ -58,6 +58,14 @@ describe('ProductDetailPage', () => {
     expect(input().disabled).toBe(false);
   });
 
+  it('onSale_showsShippingRuleFromApi', async () => {
+    await render(makeProductDetail({ shipping: { fee: 120, freeThreshold: 3000 } }));
+
+    expect(element.querySelector('.shipping')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '滿 NT$ 3,000 免運，未滿酌收運費 NT$ 120',
+    );
+  });
+
   it('overMax_showsErrorAndDoesNotNavigate', async () => {
     await render(makeProductDetail({ remainingLimit: 2 }));
 
