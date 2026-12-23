@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { storeSession } from '../../core/auth/testing';
 import { SiteHeader } from './site-header';
@@ -96,6 +96,22 @@ describe('SiteHeader', () => {
 
     expect(element.querySelector('nav')).toBeNull();
     expect(element.querySelector('.logout')).not.toBeNull();
+  });
+
+  it('clears the session and the pending checkout on logout', async () => {
+    storeSession();
+    sessionStorage.setItem(
+      'shop.checkout',
+      JSON.stringify({ productCode: 'P001', quantity: 1, key: 'k1' }),
+    );
+    const element = await renderAt('/checkout/confirm');
+
+    element.querySelector<HTMLButtonElement>('.logout')!.click();
+    await fixture.whenStable();
+
+    expect(sessionStorage.getItem('shop.session')).toBeNull();
+    expect(sessionStorage.getItem('shop.checkout')).toBeNull();
+    expect(TestBed.inject(Router).url).toBe('/login');
   });
 
   it('shows a crown with screen reader text before a VIP member name', async () => {

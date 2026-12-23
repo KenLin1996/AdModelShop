@@ -43,6 +43,22 @@ public sealed class InMemoryStockService : IStockService
         }
     }
 
+    public Task ReleaseAsync(Product product, Guid userId, int quantity, CancellationToken cancellationToken = default)
+    {
+        var code = Normalize(product.Code);
+        var purchaseKey = new PurchaseKey(userId, code);
+        var productLock = _productLocks.GetOrAdd(code, _ => new Lock());
+
+        // 「+=」其實是讀取、相加、寫回三步，和扣庫存同時發生時會蓋掉對方的結果，所以也要在鎖內
+        lock (productLock)
+        {
+            product.Stock += quantity;
+            _purchased[purchaseKey] = Math.Max(0, _purchased.GetValueOrDefault(purchaseKey) - quantity);
+        }
+
+        return Task.CompletedTask;
+    }
+
     private static string Normalize(string productCode) => productCode.Trim().ToUpperInvariant();
 
     private readonly record struct PurchaseKey(Guid UserId, string ProductCode);

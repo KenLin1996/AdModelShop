@@ -25,6 +25,13 @@ export interface ProductDetail extends Product {
   purchasedQuantity: number;
   /** 限購數量 − 已購數量（未考慮庫存） */
   remainingLimit: number;
+  /** 全店共用的運費規則；實際運費以檢核結果為準 */
+  shipping: ShippingRule;
+}
+
+export interface ShippingRule {
+  fee: number;
+  freeThreshold: number;
 }
 
 export const PRODUCT_CATEGORIES: readonly ProductCategory[] = ['TANK', 'FIGHTER', 'BATTLESHIP'];

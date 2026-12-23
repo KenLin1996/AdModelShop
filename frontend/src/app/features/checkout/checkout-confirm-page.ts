@@ -145,7 +145,11 @@ export class CheckoutConfirmPage implements OnInit {
       // 庫存已改變，回到列表時重新取得
       this.productApi.invalidateProducts();
       // replaceUrl：按上一頁不會回到確認頁再送一次
-      void this.router.navigate(['/orders', result.order.id], { replaceUrl: true });
+      // state 讓訂單頁知道是「剛成立」，顯示成功畫面；從「我的訂單」點進去則顯示一般明細
+      void this.router.navigate(['/orders', result.order.id], {
+        replaceUrl: true,
+        state: { placed: true },
+      });
       return;
     }
 

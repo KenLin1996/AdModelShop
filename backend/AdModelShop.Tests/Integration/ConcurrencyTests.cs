@@ -84,6 +84,28 @@ public class ConcurrencyTests
         Assert.Equal(299, product!.Stock);
     }
 
+    [Fact]
+    public async Task CancelOrder_SameOrderTwentyParallelRequests_RestoresStockOnce()
+    {
+        await using var factory = new ConcurrencyTestFactory();
+        var client = factory.CreateClient();
+        var authorization = factory.CreateAuthorization(factory.TestVipUsers[0]);
+        var created = await client.SendAsync(CreateOrderRequest("P001", 2, Guid.NewGuid(), authorization));
+        var orderId = await ReadOrderIdAsync(created);
+
+        // 連點「取消訂單」或多個分頁同時取消：只有一個請求能把狀態改成已取消，庫存只加回一次
+        var responses = await SendSimultaneously(Enumerable.Range(0, 20).Select(_ =>
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, $"/api/orders/{orderId}/cancel");
+            request.Headers.Authorization = authorization;
+            return request;
+        }), client);
+
+        Assert.All(responses, response => Assert.Equal(HttpStatusCode.OK, response.StatusCode));
+        var product = await factory.Services.GetRequiredService<IProductRepository>().FindByCodeAsync("P001");
+        Assert.Equal(300, product!.Stock);
+    }
+
     private static async Task<HttpResponseMessage[]> SendSimultaneously(IEnumerable<HttpRequestMessage> requests, HttpClient client)
     {
         var startSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

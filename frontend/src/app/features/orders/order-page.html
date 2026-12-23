@@ -1,3 +1,14 @@
+@if (showPlaced()) {
+  <app-checkout-steps [current]="3" />
+} @else {
+  <nav class="breadcrumb" aria-label="麵包屑">
+    <ol>
+      <li><a routerLink="/orders">我的訂單</a></li>
+      <li aria-current="page">訂單 {{ id() }}</li>
+    </ol>
+  </nav>
+}
+
 <div aria-live="polite">
   @switch (state()) {
     @case ('loading') {
@@ -5,7 +16,7 @@
     }
     @case ('not-found') {
       <app-error-panel message="找不到這筆訂單。" [retryLabel]="null">
-        <a class="button button-secondary" routerLink="/products">回商品列表</a>
+        <a class="button button-secondary" routerLink="/orders">回我的訂單</a>
       </app-error-panel>
     }
     @case ('error') {
@@ -14,29 +25,72 @@
     @case ('loaded') {
       @if (order(); as item) {
         <section class="order" aria-labelledby="order-title">
-          <div class="heading">
-            <h1 id="order-title">訂單已成立</h1>
-            <p>感謝您的購買，訂單資訊如下。</p>
-          </div>
+          @if (showPlaced()) {
+            <div class="heading">
+              <span class="success-icon" aria-hidden="true">✓</span>
+              <h1 id="order-title">訂單已成立</h1>
+              <p>感謝您的購買！</p>
+            </div>
+          } @else {
+            <h1 id="order-title" class="detail-title">訂單明細</h1>
+          }
 
-          <dl class="meta">
-            <div>
-              <dt>訂單編號</dt>
-              <dd class="order-id">{{ item.id }}</dd>
-            </div>
-            <div>
-              <dt>成立時間</dt>
-              <dd>{{ item.createdAt | date: 'yyyy/MM/dd HH:mm:ss' }}</dd>
-            </div>
-            <div>
-              <dt>訂單狀態</dt>
-              <dd>{{ statusLabels[item.status] }}</dd>
-            </div>
-          </dl>
+          <!-- 訂單編號是之後查詢、聯絡客服要用的，放在最顯眼的位置 -->
+          <div class="order-card surface">
+            <p class="order-id-label">訂單編號</p>
+            <p class="order-id">{{ item.id }}</p>
+            <dl class="meta">
+              <div>
+                <dt>成立時間</dt>
+                <dd>{{ item.createdAt | date: 'yyyy/MM/dd HH:mm:ss' }}</dd>
+              </div>
+              <div>
+                <dt>訂單狀態</dt>
+                <dd [class.status-cancelled]="item.status === 'CANCELLED'">
+                  {{ statusLabels[item.status] }}
+                </dd>
+              </div>
+            </dl>
+
+            @if (cancelled()) {
+              <p class="alert alert-info cancel-result">訂單已取消，商品數量已釋出。</p>
+            }
+            <!-- 只有付款前可以取消；取消後庫存加回，其他人可以再買 -->
+            @if (item.status === 'PENDING_PAYMENT') {
+              <div class="cancel">
+                <p>付款前可以取消訂單。</p>
+                <button
+                  type="button"
+                  class="button button-secondary"
+                  [disabled]="cancelling()"
+                  (click)="cancelDialog.open()"
+                >
+                  {{ cancelling() ? '取消中…' : '取消訂單' }}
+                </button>
+              </div>
+              <!-- 取消後無法復原，而且庫存一釋出就可能被別人買走，所以先用彈窗確認 -->
+              <app-cancel-order-dialog
+                #cancelDialog
+                [orderId]="item.id"
+                (confirmed)="cancel(item)"
+              />
+              @if (cancelError(); as message) {
+                <p class="alert alert-error cancel-result">{{ message }}</p>
+              }
+            }
+          </div>
 
           <app-order-summary [amounts]="item" />
 
-          <a class="button button-primary" routerLink="/products">繼續購物</a>
+          <!-- 「待付款」容易讓人以為還要做什麼，說明這是展示網站 -->
+          <p class="notice">本網站為作品集展示用途，不會實際付款或出貨。</p>
+
+          <div class="actions">
+            <a class="button button-secondary" routerLink="/orders">{{
+              showPlaced() ? '查看我的訂單' : '回我的訂單'
+            }}</a>
+            <a class="button button-primary" routerLink="/products">繼續購物</a>
+          </div>
         </section>
       }
     }

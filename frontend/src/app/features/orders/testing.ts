@@ -30,3 +30,21 @@ export function makeOrder(overrides: Partial<Order> = {}): Order {
     ...overrides,
   };
 }
+
+/**
+ * jsdom 沒有實作 <dialog> 的 showModal()／close()，測試時補上只切換 open 屬性的版本。
+ * 回傳的函式在 afterEach 呼叫，把補上的方法拿掉，不影響其他測試。
+ */
+export function stubDialogMethods(): () => void {
+  const prototype = HTMLDialogElement.prototype as Partial<HTMLDialogElement>;
+  prototype.showModal = function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  prototype.close = function (this: HTMLDialogElement) {
+    this.open = false;
+  };
+  return () => {
+    delete prototype.showModal;
+    delete prototype.close;
+  };
+}

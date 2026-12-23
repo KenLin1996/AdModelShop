@@ -60,6 +60,13 @@ public sealed class OrdersController(OrderService orderService) : ControllerBase
         };
     }
 
+    /// <summary>我的訂單：只回傳目前登入者的訂單，新的在前。</summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> List(CancellationToken cancellationToken) =>
+        Ok(await orderService.ListAsync(User.GetUserId(), cancellationToken));
+
     [HttpGet("{id}")]
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -68,6 +75,19 @@ public sealed class OrdersController(OrderService orderService) : ControllerBase
     {
         // 別人的訂單也回 404 而不是 403：回 403 等於告訴對方這個編號存在
         var order = await orderService.GetAsync(User.GetUserId(), id, cancellationToken);
+        return order is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "找不到此訂單")
+            : Ok(order);
+    }
+
+    /// <summary>取消待付款的訂單，加回庫存。已取消的訂單再取消一次會直接回傳該訂單。</summary>
+    [HttpPost("{id}/cancel")]
+    [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Cancel(string id, CancellationToken cancellationToken)
+    {
+        var order = await orderService.CancelAsync(User.GetUserId(), id, cancellationToken);
         return order is null
             ? Problem(statusCode: StatusCodes.Status404NotFound, title: "找不到此訂單")
             : Ok(order);
