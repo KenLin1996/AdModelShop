@@ -1,0 +1,11 @@
+/* 頁尾固定在畫面底部：內容少的頁面（例如登入頁）不會讓頁尾浮在中間 */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main {
+  flex: 1;
+  padding-block: var(--space-6);
+}

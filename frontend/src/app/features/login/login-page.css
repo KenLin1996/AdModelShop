@@ -1,0 +1,54 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.demo-accounts {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.demo-accounts summary {
+  cursor: pointer;
+}
+
+dl {
+  margin: var(--space-2) 0 0;
+}
+
+dd {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text);
+}
+
+/* 平板以上：卡片加大內距 */
+@media (min-width: 48rem) {
+  .login {
+    margin-top: var(--space-8);
+    padding: var(--space-8);
+  }
+}
