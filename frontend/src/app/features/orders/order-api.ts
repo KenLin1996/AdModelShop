@@ -22,6 +22,11 @@ export class OrderApi {
     });
   }
 
+  /** 我的訂單：後端依 token 只回傳自己的訂單，新的在前。 */
+  listOrders(): Observable<Order[]> {
+    return this.http.get<Order[]>('/api/orders');
+  }
+
   /** 只能查自己的訂單；別人的或不存在的一律 404。 */
   getOrder(id: string): Observable<Order> {
     return this.http.get<Order>(`/api/orders/${encodeURIComponent(id)}`);
