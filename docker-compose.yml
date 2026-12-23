@@ -1,0 +1,17 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # 示範用密鑰，讓 clone 下來就能直接啟動；正式環境必須改由祕密管理服務（例如 Azure Key Vault）提供，不可寫在檔案裡
+      Jwt__SigningKey: "demo-only-signing-key-change-me-in-production-0123456789"
+    # 不對外開放連接埠：只能經由前端的 nginx 呼叫 API
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
