@@ -1,46 +1,200 @@
-/* 版面沿用模型工坊：上方店名與帳號放在頁面底色上，下方是深色導覽列 */
+/* 單列深色頂欄，參考模型工坊後台的頂欄 */
 .site-header {
-  background: var(--color-bg);
+  background: var(--color-nav);
+  border-bottom: 3px solid var(--color-nav-line);
+  color: #fff;
 }
 
-/* 手機：品牌與帳號上下排；寬螢幕：左右排 */
-.site-header-inner {
+/* 頂欄是全站的框架，滿版貼齊視窗兩側；下方內容才限制最大寬度 */
+.bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding-block: var(--space-4) var(--space-3);
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-2) var(--space-4);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--color-text);
+  margin-right: auto;
+  color: inherit;
   text-decoration: none;
 }
 
+/* 深色底上的標誌改用白色與淺藍，跟模型工坊後台的處理方式相同 */
 .brand-logo {
-  width: 2.875rem;
-  height: 2.875rem;
+  --color-text: #ffffff;
+  --color-primary: var(--color-logo-accent);
+  --color-bg: var(--color-nav);
+
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .brand-name {
-  font-size: 1.375rem;
+  font-size: var(--font-size-lg);
   font-weight: 700;
 }
 
 .brand-tagline {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  color: var(--color-logo-accent);
+  font-size: var(--font-size-sm);
+  letter-spacing: 0.06em;
+}
+
+/* 頂欄上的按鈕（漢堡、主題、登出）共用深色底上的透明框線樣式 */
+.menu-toggle,
+.theme-toggle,
+.logout {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-toggle {
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/* 漢堡圖示：三條線，展開時上下兩條旋轉成 X、中間那條淡出 */
+.menu-icon {
+  position: relative;
+  width: 1.25rem;
+  height: 0.875rem;
+}
+
+.menu-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease,
+    top 0.25s ease;
+}
+
+.menu-icon span:nth-child(1) {
+  top: 0;
+}
+
+.menu-icon span:nth-child(2) {
+  top: calc(50% - 1px);
+}
+
+.menu-icon span:nth-child(3) {
+  top: calc(100% - 2px);
+}
+
+.menu-toggle[aria-expanded='true'] .menu-icon span:nth-child(1) {
+  top: calc(50% - 1px);
+  transform: rotate(45deg);
+}
+
+.menu-toggle[aria-expanded='true'] .menu-icon span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded='true'] .menu-icon span:nth-child(3) {
+  top: calc(50% - 1px);
+  transform: rotate(-45deg);
+}
+
+/* 系統設定「減少動態效果」的使用者直接切換，不播動畫 */
+@media (prefers-reduced-motion: reduce) {
+  .menu-icon span {
+    transition: none;
+  }
+}
+
+/* ===== 手機：選單收在漢堡按鈕裡，展開時在頂欄下方上下排列 ===== */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.menu.collapsible {
+  display: none;
+  flex-basis: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding-bottom: var(--space-2);
+}
+
+.menu.collapsible.open {
+  display: flex;
+}
+
+.menu.collapsible .nav {
+  flex-direction: column;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+
+.menu.collapsible .nav a {
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+}
+
+.menu.collapsible .nav a[aria-current='page'] {
+  border-left: 3px solid var(--color-logo-accent);
+}
+
+.menu.collapsible .tools {
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: var(--space-3);
+}
+
+.menu.collapsible .account {
+  justify-content: space-between;
+}
+
+.nav {
+  display: flex;
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav a[aria-current='page'] {
+  font-weight: 700;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-base);
+}
+
+.theme-toggle,
+.logout {
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0 var(--space-3);
 }
 
 .account {
@@ -51,49 +205,105 @@
 
 .account-name {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
-.tier {
-  padding: 0 var(--space-2);
-  border-radius: 999px;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
+/*
+ * 頂欄在深淺模式都是深色，不能用會跟著模式變暗的 highlight 色（深色模式下幾乎看不到），
+ * 固定用淺金色，跟商品上「VIP 會員限定」標籤同一色系
+ */
+.vip-mark {
+  display: inline-flex;
+  color: #f0d68a;
+  font-size: 1.125rem;
 }
 
-.tier-vip {
-  background: var(--color-highlight-bg);
-  color: var(--color-highlight-text);
+/* 登出是少用的操作，不加框線降低存在感，滑過時才出現底色；框線保留透明讓按鈕大小不變 */
+.logout {
+  border-color: transparent;
 }
 
-.navbar {
-  background: var(--color-nav);
-  border-bottom: 3px solid var(--color-nav-line);
-}
-
-/* 項目變多時在手機上可以水平捲動；不隱藏捲軸，讓使用者看得出還有其他項目 */
-.navbar-inner {
-  display: flex;
-  overflow-x: auto;
-}
-
-.navbar a {
-  padding: var(--space-3) var(--space-4);
-  color: var(--color-on-nav);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.navbar a:hover {
+.logout:hover,
+.menu-toggle:hover,
+.theme-toggle:hover {
   background: rgb(255 255 255 / 0.14);
 }
 
-/* 目前所在的頁面和下方內容同底色，看起來像接在一起的分頁標籤 */
-.navbar a[aria-current='page'] {
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-weight: 700;
+/* ===== 寬螢幕：選單一律展開成一列，不需要漢堡按鈕 ===== */
+@media (min-width: 48rem) {
+  .bar {
+    flex-wrap: nowrap;
+    padding-inline: var(--space-6);
+  }
+
+  .menu-toggle {
+    display: none;
+  }
+
+  .menu,
+  .menu.collapsible {
+    display: flex;
+    flex: 1;
+    flex-basis: auto;
+    flex-direction: row;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--space-6);
+    padding-bottom: 0;
+  }
+
+  .menu.collapsible .nav {
+    flex-direction: row;
+    align-self: stretch;
+    gap: var(--space-4);
+    border-top: 0;
+  }
+
+  /* 目前所在頁面用底線標示，比整塊反白更不搶眼 */
+  .menu.collapsible .nav a {
+    padding: var(--space-2) var(--space-1);
+    border-bottom: 3px solid transparent;
+    border-left: 0;
+  }
+
+  .menu.collapsible .nav a:hover {
+    border-bottom-color: rgb(255 255 255 / 0.4);
+  }
+
+  .menu.collapsible .nav a[aria-current='page'] {
+    border-bottom-color: var(--color-logo-accent);
+    border-left: 0;
+  }
+
+  /* 寬螢幕頂欄空間有限，只顯示圖示；文字改為只給螢幕閱讀器，按鈕的名稱仍然完整 */
+  .theme-toggle {
+    width: 2.5rem;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .theme-toggle-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* 用細線把「網站設定（主題）」和「帳號（名字、登出）」分成兩組 */
+  .account {
+    padding-left: var(--space-3);
+    border-left: 1px solid rgb(255 255 255 / 0.25);
+  }
+
+  /* 登入頁沒有導覽連結時，外觀按鈕也要靠右 */
+  .tools,
+  .menu.collapsible .tools {
+    flex-direction: row;
+    align-items: center;
+    margin-left: auto;
+    padding-top: 0;
+  }
 }
