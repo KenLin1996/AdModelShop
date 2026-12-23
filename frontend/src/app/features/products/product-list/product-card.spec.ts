@@ -3,12 +3,13 @@ import { provideRouter } from '@angular/router';
 import { ProductCard } from './product-card';
 import { Product } from '../product.models';
 import { makeProduct } from '../testing';
+import { provideTaiwanTimeZone } from '../../../core/time-zone';
 
 describe('ProductCard', () => {
   async function render(product: Product): Promise<HTMLElement> {
     await TestBed.configureTestingModule({
       imports: [ProductCard],
-      providers: [provideRouter([])],
+      providers: [provideRouter([]), provideTaiwanTimeZone()],
     }).compileComponents();
     const fixture = TestBed.createComponent(ProductCard);
     fixture.componentRef.setInput('product', product);
@@ -41,7 +42,9 @@ describe('ProductCard', () => {
     );
 
     expect(element.textContent).toContain('尚未開賣');
-    expect(element.querySelector('.sale-time')?.textContent).toContain('2027/01/01 10:00');
+    expect(element.querySelector('.sale-time')?.textContent).toContain(
+      '2027/01/01 10:00（台灣時間）',
+    );
   });
 
   it('soldOut_stillLinksToDetailWithSecondaryButton', async () => {

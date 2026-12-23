@@ -1,4 +1,5 @@
 import { formatDate } from '@angular/common';
+import { TAIWAN_TIME_ZONE } from '../../../core/time-zone';
 import { CATEGORY_LABELS, ProductDetail } from '../product.models';
 
 /** 規格表的一行；value 回傳 null 代表這項商品沒有這個資訊，該行不顯示。 */
@@ -17,9 +18,11 @@ export const SPEC_ROWS: readonly SpecRow[] = [
   { label: '比例', value: (p) => p.scale },
   {
     label: '開賣時間',
-    // 開賣時間以台灣時間公告，不隨瀏覽器的時區改變
+    // formatDate 是函式，不會讀 date pipe 的全站預設時區，要自己帶
     value: (p) =>
-      p.saleStartsAt ? formatDate(p.saleStartsAt, 'yyyy/MM/dd HH:mm', 'en-US', '+0800') : null,
+      p.saleStartsAt
+        ? `${formatDate(p.saleStartsAt, 'yyyy/MM/dd HH:mm', 'en-US', TAIWAN_TIME_ZONE)}（台灣時間）`
+        : null,
   },
 ];
 

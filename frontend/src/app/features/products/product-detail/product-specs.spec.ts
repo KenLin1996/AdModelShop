@@ -11,7 +11,7 @@ describe('product-specs', () => {
       { label: '商品代號', value: 'P004' },
       { label: '類別', value: '戰車' },
       { label: '比例', value: '1/35' },
-      { label: '開賣時間', value: '2027/01/01 10:00' },
+      { label: '開賣時間', value: '2027/01/01 10:00（台灣時間）' },
     ]);
   });
 

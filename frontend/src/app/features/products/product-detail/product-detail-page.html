@@ -66,8 +66,9 @@
                     <p class="notice-title">尚未開賣</p>
                     <p>
                       將於
-                      {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }}
-                      開賣，屆時再回來購買。
+                      {{
+                        item.saleStartsAt | date: 'yyyy/MM/dd HH:mm'
+                      }}（台灣時間）開賣，屆時再回來購買。
                     </p>
                   }
                   @case ('SOLD_OUT') {

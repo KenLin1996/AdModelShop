@@ -6,6 +6,7 @@ import { storeSession } from '../../../core/auth/testing';
 import { ProductDetail } from '../product.models';
 import { makeProductDetail } from '../testing';
 import { ProductDetailPage } from './product-detail-page';
+import { provideTaiwanTimeZone } from '../../../core/time-zone';
 
 describe('ProductDetailPage', () => {
   let fixture: ComponentFixture<ProductDetailPage>;
@@ -17,7 +18,12 @@ describe('ProductDetailPage', () => {
     storeSession({ user: { name: '測試', maskedEmail: 't**@example.com', memberTier } });
     await TestBed.configureTestingModule({
       imports: [ProductDetailPage],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTaiwanTimeZone(),
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -104,7 +110,7 @@ describe('ProductDetailPage', () => {
 
     expect(element.querySelector('.notice-title')?.textContent).toContain('VIP 會員限定');
     // 開賣時間仍列在下方規格表，使用者知道什麼時候開賣
-    expect(element.querySelector('.specs')?.textContent).toContain('2027/01/15 10:00');
+    expect(element.querySelector('.specs')?.textContent).toContain('2027/01/15 10:00（台灣時間）');
   });
 
   it('notOnSaleYet_showsSaleTimeInTaiwanTime', async () => {
@@ -112,7 +118,9 @@ describe('ProductDetailPage', () => {
       makeProductDetail({ status: 'NOT_ON_SALE_YET', saleStartsAt: '2027-01-01T02:00:00+00:00' }),
     );
 
-    expect(element.querySelector('.blocked')?.textContent).toContain('2027/01/01 10:00');
+    expect(element.querySelector('.blocked')?.textContent).toContain(
+      '2027/01/01 10:00（台灣時間）',
+    );
   });
 
   it('limitReached_showsPurchasedQuantity', async () => {
@@ -150,7 +158,12 @@ describe('ProductDetailPage', () => {
     storeSession();
     await TestBed.configureTestingModule({
       imports: [ProductDetailPage],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideTaiwanTimeZone(),
+      ],
     }).compileComponents();
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ProductDetailPage);

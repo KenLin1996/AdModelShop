@@ -33,7 +33,7 @@
     @if (item.status === 'NOT_ON_SALE_YET' && item.saleStartsAt) {
       <p class="sale-time">
         <span class="label">開賣時間</span>
-        {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }}
+        {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' }}（台灣時間）
       </p>
     }
 
