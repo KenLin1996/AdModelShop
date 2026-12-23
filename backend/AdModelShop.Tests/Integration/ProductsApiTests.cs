@@ -62,6 +62,18 @@ public class ProductsApiTests(TestWebApplicationFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task GetByCode_ReturnsShippingRuleFromOptions()
+    {
+        var client = await factory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+
+        using var body = await ReadJsonAsync(await client.GetAsync("/api/products/P001"));
+
+        var shipping = body.RootElement.GetProperty("shipping");
+        Assert.Equal(100m, shipping.GetProperty("fee").GetDecimal());
+        Assert.Equal(2000m, shipping.GetProperty("freeThreshold").GetDecimal());
+    }
+
+    [Fact]
     public async Task GetByCode_UnknownCode_ReturnsNotFound()
     {
         var client = await factory.CreateClient().LoginAsync(MemberEmail, MemberPassword);

@@ -1,10 +1,16 @@
 using AdModelShop.Api.Domain;
 using AdModelShop.Api.Dtos;
+using AdModelShop.Api.Options;
 using AdModelShop.Api.Repositories;
+using Microsoft.Extensions.Options;
 
 namespace AdModelShop.Api.Services;
 
-public sealed class ProductService(IProductRepository products, IStockService stock, TimeProvider timeProvider)
+public sealed class ProductService(
+    IProductRepository products,
+    IStockService stock,
+    IOptions<ShopOptions> shopOptions,
+    TimeProvider timeProvider)
 {
     public async Task<IReadOnlyList<ProductResponse>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -25,7 +31,8 @@ public sealed class ProductService(IProductRepository products, IStockService st
         return new ProductDetailResponse(
             ToResponse(product, timeProvider.GetUtcNow()),
             purchased,
-            Math.Max(0, product.PurchaseLimit - purchased));
+            Math.Max(0, product.PurchaseLimit - purchased),
+            new ShippingRule(shopOptions.Value.ShippingFee, shopOptions.Value.FreeShippingThreshold));
     }
 
     // 庫存在鎖外讀取只是當下的快照（int 讀取本身是原子的），用於顯示；正確性由建立訂單時的商品鎖保證
