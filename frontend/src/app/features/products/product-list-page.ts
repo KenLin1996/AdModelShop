@@ -29,8 +29,6 @@ export class ProductListPage {
 
   protected readonly categories = PRODUCT_CATEGORIES;
   protected readonly categoryLabels = CATEGORY_LABELS;
-  /** 前幾張卡片在首屏，圖片優先載入 */
-  protected readonly priorityCount = 2;
 
   protected readonly state = signal<LoadState>('loading');
   private readonly products = signal<Product[]>([]);
@@ -41,6 +39,18 @@ export class ProductListPage {
   );
   protected readonly counts = computed(() => countByCategory(this.products()));
   protected readonly totalCount = computed(() => this.products().length);
+  /**
+   * 首屏圖片優先載入。依「完整清單」的前 2 個決定，而不是篩選後的位置：
+   * 卡片用 code 追蹤會被重複使用，NgOptimizedImage 不允許 priority 在建立後改變。
+   */
+  protected readonly priorityCodes = computed(
+    () =>
+      new Set(
+        this.products()
+          .slice(0, 2)
+          .map((product) => product.code),
+      ),
+  );
 
   constructor() {
     this.load();

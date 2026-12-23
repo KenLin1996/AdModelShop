@@ -1,7 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
+import { ProductCard } from './product-card';
 import { ProductListPage } from './product-list-page';
 import { SAMPLE_PRODUCTS } from './testing';
 
@@ -57,6 +59,26 @@ describe('ProductListPage', () => {
     expect(cardNames()).toEqual(['1/35 二戰德軍 虎式戰車', '雪曼戰車']);
     expect(filterButton('戰車').getAttribute('aria-pressed')).toBe('true');
     expect(filterButton('全部').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('switchCategory_priorityOfReusedCardNeverChanges', async () => {
+    const priorities = () =>
+      Object.fromEntries(
+        fixture.debugElement
+          .queryAll(By.directive(ProductCard))
+          .map((card) => [
+            card.componentInstance.product().code,
+            card.componentInstance.priority(),
+          ]),
+      );
+    http.expectOne('/api/products').flush(SAMPLE_PRODUCTS);
+    await fixture.whenStable();
+    expect(priorities()).toEqual({ P001: true, P002: true, P003: false, P004: false });
+
+    // 篩選後 P004 排到第 2 個，但 priority 仍維持 false，避免 NgOptimizedImage 的 NG02953 錯誤
+    fixture.componentRef.setInput('category', 'tank');
+    await fixture.whenStable();
+    expect(priorities()).toEqual({ P001: true, P004: false });
   });
 
   it('clickFilter_updatesQueryParam', async () => {

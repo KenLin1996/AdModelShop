@@ -51,9 +51,12 @@
           </div>
         } @else {
           <ul class="grid">
-            @for (product of visibleProducts(); track product.code; let index = $index) {
+            @for (product of visibleProducts(); track product.code) {
               <li>
-                <app-product-card [product]="product" [priority]="index < priorityCount" />
+                <app-product-card
+                  [product]="product"
+                  [priority]="priorityCodes().has(product.code)"
+                />
               </li>
             }
           </ul>
