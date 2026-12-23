@@ -1,0 +1,78 @@
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.5rem;
+}
+
+/* 手機上按鈕太多時換行，不會撐出水平捲軸 */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.filter {
+  min-height: 2.5rem;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.count {
+  opacity: 0.75;
+  font-size: 0.875rem;
+}
+
+/*
+ * 自動決定欄數：每張卡片至少 16rem 寬，放得下幾欄就幾欄。
+ * 手機 1 欄、平板 2 欄、桌面 3～4 欄，不需要逐一寫 media query。
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton {
+  height: 24rem;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #e8e6e0 25%, #f1efea 50%, #e8e6e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 使用者在系統設定減少動態效果時，不播放載入動畫 */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
