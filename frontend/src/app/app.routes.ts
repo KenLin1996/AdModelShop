@@ -5,20 +5,20 @@ import { authGuard, guestGuard } from './core/auth/auth.guard';
 export const routes: Routes = [
   {
     path: 'login',
-    title: '會員登入｜燈的模型選物店',
+    title: '會員登入｜AD 的模型選物店',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/login/login-page').then((m) => m.LoginPage),
   },
   {
     path: 'products',
-    title: '商品列表｜燈的模型選物店',
+    title: '商品列表｜AD 的模型選物店',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/products/product-list/product-list-page').then((m) => m.ProductListPage),
   },
   {
     path: 'products/:code',
-    title: '商品詳情｜燈的模型選物店',
+    title: '商品詳情｜AD 的模型選物店',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/products/product-detail/product-detail-page').then(
@@ -27,14 +27,14 @@ export const routes: Routes = [
   },
   {
     path: 'checkout/confirm',
-    title: '確認訂單｜燈的模型選物店',
+    title: '確認訂單｜AD 的模型選物店',
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/checkout/checkout-confirm-page').then((m) => m.CheckoutConfirmPage),
   },
   {
     path: 'orders/:id',
-    title: '訂單成立｜燈的模型選物店',
+    title: '訂單成立｜AD 的模型選物店',
     canActivate: [authGuard],
     loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage),
   },

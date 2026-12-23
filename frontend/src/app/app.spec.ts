@@ -17,7 +17,7 @@ describe('App', () => {
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
 
-    expect(element.querySelector('header')?.textContent).toContain('燈的模型選物店');
+    expect(element.querySelector('header')?.textContent).toContain('AD 的模型選物店');
     expect(element.querySelector('main')).not.toBeNull();
     expect(element.querySelector('footer')?.textContent).toContain('並非真實商店');
   });

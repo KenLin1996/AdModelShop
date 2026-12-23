@@ -1,6 +1,12 @@
 <header class="site-header">
   <div class="container site-header-inner">
-    <a class="brand" routerLink="/products">燈的模型選物店</a>
+    <a class="brand" routerLink="/products">
+      <app-brand-logo class="brand-logo" />
+      <span class="brand-text">
+        <span class="brand-name">AD 的模型選物店</span>
+        <small class="brand-tagline">限量模型搶購</small>
+      </span>
+    </a>
 
     @if (user(); as currentUser) {
       <div class="account">
