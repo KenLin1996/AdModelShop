@@ -74,6 +74,42 @@ public class StockServiceTests
         Assert.Equal(0, product.Stock);
     }
 
+    [Fact]
+    public async Task ReleaseAsync_AfterReserve_RestoresStockAndPurchaseLimit()
+    {
+        var product = CreateProduct(stock: 10, purchaseLimit: 3);
+        var user = CreateUser();
+        await _service.ReserveAsync(product, user, quantity: 2, Now);
+
+        await _service.ReleaseAsync(product, user.Id, quantity: 2);
+
+        Assert.Equal(10, product.Stock);
+        Assert.Equal(0, await _service.GetPurchasedQuantityAsync(user.Id, product.Code));
+        Assert.True((await _service.ReserveAsync(product, user, quantity: 3, Now)).Succeeded);
+    }
+
+    [Fact]
+    public async Task ReleaseAsync_InterleavedWithReserves_KeepsStockConsistent()
+    {
+        // 庫存 100 先被賣光；接著 100 人取消、另外 100 人同時下單。
+        // 加回與扣除若沒有用同一把鎖，「+=」和「-=」會互相蓋掉，最後的庫存就對不上
+        var product = CreateProduct(stock: 100, purchaseLimit: 1);
+        var buyers = Enumerable.Range(0, 100).Select(_ => CreateUser()).ToList();
+        foreach (var buyer in buyers)
+        {
+            await _service.ReserveAsync(product, buyer, quantity: 1, Now);
+        }
+        var newBuyers = Enumerable.Range(0, 100).Select(_ => CreateUser()).ToList();
+
+        var releases = buyers.Select(buyer => Task.Run(() => _service.ReleaseAsync(product, buyer.Id, quantity: 1)));
+        var reserves = newBuyers.Select(buyer => Task.Run(() => _service.ReserveAsync(product, buyer, quantity: 1, Now))).ToList();
+        await Task.WhenAll(releases.Concat<Task>(reserves));
+
+        var succeeded = reserves.Count(task => task.Result.Succeeded);
+        Assert.Equal(100 - succeeded, product.Stock);
+        Assert.InRange(product.Stock, 0, 100);
+    }
+
     private static User CreateUser() => new()
     {
         Id = Guid.NewGuid(), Email = "user@example.com", Name = "測試會員", PasswordHash = "hash", Tier = MemberTier.Regular,

@@ -80,6 +80,19 @@ public sealed class OrdersController(OrderService orderService) : ControllerBase
             : Ok(order);
     }
 
+    /// <summary>取消待付款的訂單，加回庫存。已取消的訂單再取消一次會直接回傳該訂單。</summary>
+    [HttpPost("{id}/cancel")]
+    [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Cancel(string id, CancellationToken cancellationToken)
+    {
+        var order = await orderService.CancelAsync(User.GetUserId(), id, cancellationToken);
+        return order is null
+            ? Problem(statusCode: StatusCodes.Status404NotFound, title: "找不到此訂單")
+            : Ok(order);
+    }
+
     // 400 是「請求格式寫錯」，422 是「格式正確但業務規則不允許」，前端可依狀態碼分開處理
     private ObjectResult BusinessRuleFailed(string title, IEnumerable<OrderValidationError> errors)
     {

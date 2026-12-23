@@ -32,4 +32,25 @@ public sealed class InMemoryOrderRepository : IOrderRepository
             .ToList();
         return Task.FromResult(result);
     }
+
+    // 換成資料庫時對應：UPDATE orders SET status = @next WHERE id = @id AND status = @expected，看影響筆數是否為 1
+    public Task<bool> TryChangeStatusAsync(string id, OrderStatus expected, OrderStatus next, CancellationToken cancellationToken = default)
+    {
+        while (_orders.TryGetValue(id, out var current))
+        {
+            if (current.Status != expected)
+            {
+                return Task.FromResult(false);
+            }
+
+            // TryUpdate 只在字典裡還是 current 這個值時才替換（比較並交換）；
+            // 被別的請求搶先改掉就重讀一次，下一輪會因為狀態不符而回傳 false
+            if (_orders.TryUpdate(id, current with { Status = next }, current))
+            {
+                return Task.FromResult(true);
+            }
+        }
+
+        return Task.FromResult(false);
+    }
 }

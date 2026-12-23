@@ -155,6 +155,76 @@ public class OrderApiTests(TestWebApplicationFactory factory) : IClassFixture<Te
     }
 
     [Fact]
+    public async Task Cancel_WithoutToken_ReturnsUnauthorized()
+    {
+        var response = await factory.CreateClient().PostAsync($"{OrdersPath}/20261222000001/cancel", null);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Cancel_OwnPendingOrder_ReturnsCancelledAndRestoresStockAndLimit()
+    {
+        // 會改變庫存，用獨立的測試主機
+        await using var isolatedFactory = new TestWebApplicationFactory();
+        var client = await isolatedFactory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+        var orderId = await CreateOrderAsync(client);
+
+        var response = await client.PostAsync($"{OrdersPath}/{orderId}/cancel", null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var order = await ReadJsonAsync(response);
+        Assert.Equal("CANCELLED", order.RootElement.GetProperty("status").GetString());
+
+        using var product = await ReadJsonAsync(await client.GetAsync("/api/products/P001"));
+        Assert.Equal(300, product.RootElement.GetProperty("stock").GetInt32());
+        Assert.Equal(0, product.RootElement.GetProperty("purchasedQuantity").GetInt32());
+        Assert.Equal(3, product.RootElement.GetProperty("remainingLimit").GetInt32());
+    }
+
+    [Fact]
+    public async Task Cancel_AlreadyCancelled_ReturnsCancelledAndRestoresStockOnce()
+    {
+        await using var isolatedFactory = new TestWebApplicationFactory();
+        var client = await isolatedFactory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+        var orderId = await CreateOrderAsync(client);
+        await client.PostAsync($"{OrdersPath}/{orderId}/cancel", null);
+
+        // 連點或斷線重送：不回錯誤，也不會再加一次庫存
+        var response = await client.PostAsync($"{OrdersPath}/{orderId}/cancel", null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var order = await ReadJsonAsync(response);
+        Assert.Equal("CANCELLED", order.RootElement.GetProperty("status").GetString());
+        using var product = await ReadJsonAsync(await client.GetAsync("/api/products/P001"));
+        Assert.Equal(300, product.RootElement.GetProperty("stock").GetInt32());
+    }
+
+    [Fact]
+    public async Task Cancel_OtherUsersOrder_ReturnsNotFoundAndKeepsOrder()
+    {
+        var owner = await factory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+        var orderId = await CreateOrderAsync(owner);
+        var otherUser = await factory.CreateClient().LoginAsync(VipEmail, VipPassword);
+
+        var response = await otherUser.PostAsync($"{OrdersPath}/{orderId}/cancel", null);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        using var order = await ReadJsonAsync(await owner.GetAsync($"{OrdersPath}/{orderId}"));
+        Assert.Equal("PENDING_PAYMENT", order.RootElement.GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task Cancel_UnknownOrder_ReturnsNotFound()
+    {
+        var client = await factory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+
+        var response = await client.PostAsync($"{OrdersPath}/20261222999999/cancel", null);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Create_ExceedsRateLimit_ReturnsTooManyRequestsWithRetryAfter()
     {
         // 桶子只有 2 個、60 秒才補 1 個，測試期間不會被補回

@@ -83,6 +83,34 @@ public sealed class OrderService(
         return userOrders.Select(OrderResponse.From).ToList();
     }
 
+    /// <summary>
+    /// 取消待付款的訂單並加回庫存。只能取消自己的訂單，別人的與不存在的一樣回 null。
+    /// 重複取消（連點、斷線重送）回傳已取消的訂單而不是錯誤，庫存也只會加回一次。
+    /// </summary>
+    public async Task<OrderResponse?> CancelAsync(Guid userId, string orderId, CancellationToken cancellationToken = default)
+    {
+        var order = await orders.FindByIdAsync(orderId, cancellationToken);
+        if (order is null || order.UserId != userId)
+        {
+            return null;
+        }
+
+        // 只有把狀態從「待付款」改成「已取消」的那一個請求會加回庫存；
+        // 同時送來的其他取消請求改狀態會失敗，直接回傳目前的訂單
+        if (await orders.TryChangeStatusAsync(order.Id, OrderStatus.PendingPayment, OrderStatus.Cancelled, cancellationToken))
+        {
+            // 商品不會被刪除；換成資料庫時，改狀態與加回庫存放在同一個交易
+            var product = await products.FindByCodeAsync(order.ProductCode, cancellationToken)
+                ?? throw new InvalidOperationException($"找不到訂單的商品：{order.ProductCode}");
+            await stock.ReleaseAsync(product, userId, order.Quantity, cancellationToken);
+            logger.LogInformation("取消訂單 {OrderId} {ProductCode} 加回數量 {Quantity}",
+                order.Id, order.ProductCode, order.Quantity);
+        }
+
+        var current = await orders.FindByIdAsync(order.Id, cancellationToken);
+        return OrderResponse.From(current!);
+    }
+
     private async Task<CreateOrderResult> CreateOnceAsync(Guid userId, OrderRequest request)
     {
         var user = await users.FindByIdAsync(userId)

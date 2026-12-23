@@ -16,6 +16,9 @@ public interface IStockService
     /// </summary>
     Task<StockReservation> ReserveAsync(
         Product product, User user, int quantity, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    /// <summary>取消訂單時在商品鎖內加回庫存並扣回已購數量，跟扣除時用同一把鎖，才不會和下單互相插隊。</summary>
+    Task ReleaseAsync(Product product, Guid userId, int quantity, CancellationToken cancellationToken = default);
 }
 
 public sealed record StockReservation(IReadOnlyList<OrderValidationError> Errors)
