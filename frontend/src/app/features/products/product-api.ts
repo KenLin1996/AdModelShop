@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
-import { Product } from './product.models';
+import { Product, ProductDetail } from './product.models';
 
 @Injectable({ providedIn: 'root' })
 export class ProductApi {
@@ -18,6 +18,14 @@ export class ProductApi {
       .get<Product[]>('/api/products')
       .pipe(shareReplay({ bufferSize: 1, refCount: false }));
     return this.products$;
+  }
+
+  /**
+   * 單一商品不快取：已購數量與剩餘庫存隨時會變，每次進詳情頁都取最新資料。
+   * 商品代號經過 encodeURIComponent，網址被改成奇怪的值也不會組出別的 API 路徑。
+   */
+  getProduct(code: string): Observable<ProductDetail> {
+    return this.http.get<ProductDetail>(`/api/products/${encodeURIComponent(code)}`);
   }
 
   /** 下單成功後庫存已改變，清除快取讓下次進列表頁重新取得。 */

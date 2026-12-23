@@ -1,0 +1,111 @@
+<a class="back-link" routerLink="/products">← 回商品列表</a>
+
+<div aria-live="polite">
+  @switch (state()) {
+    @case ('loading') {
+      <p class="loading" aria-busy="true">商品資料載入中…</p>
+    }
+    @case ('not-found') {
+      <app-error-panel message="找不到這個商品。" [retryLabel]="null">
+        <a class="button button-secondary" routerLink="/products">回商品列表</a>
+      </app-error-panel>
+    }
+    @case ('error') {
+      <app-error-panel message="商品資料載入失敗，請稍後再試。" (retry)="load()" />
+    }
+    @case ('loaded') {
+      @if (product(); as item) {
+        <article class="detail">
+          <div class="image-frame">
+            <img [ngSrc]="item.imageUrl" width="640" height="480" priority [alt]="item.name" />
+            @if (item.vipOnly) {
+              <span class="badge-vip">VIP 會員限定</span>
+            }
+          </div>
+
+          <div class="info">
+            <p class="tags">
+              <span>{{ categoryLabels[item.category] }}</span>
+              <span>{{ item.scale }}</span>
+              <span>{{ statusLabels[item.status] }}</span>
+            </p>
+            <h1>{{ item.name }}</h1>
+            <p class="price">NT$ {{ item.price | number: '1.0-0' }}</p>
+
+            <dl class="facts">
+              <div>
+                <dt>剩餘庫存</dt>
+                <dd>{{ item.stock | number }} 盒</dd>
+              </div>
+              <div>
+                <dt>每人限購</dt>
+                <dd>{{ item.purchaseLimit }} 盒</dd>
+              </div>
+              <div>
+                <dt>您已購買</dt>
+                <dd>{{ item.purchasedQuantity }} 盒</dd>
+              </div>
+            </dl>
+
+            @switch (blockReason()) {
+              @case ('NOT_ON_SALE_YET') {
+                <p class="alert alert-info">
+                  尚未開賣，將於
+                  {{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }}
+                  開賣。
+                </p>
+              }
+              @case ('SOLD_OUT') {
+                <p class="alert alert-info">此商品已售完。</p>
+              }
+              @case ('MEMBER_ONLY') {
+                <p class="alert alert-info">此商品限 VIP 會員購買。</p>
+              }
+              @case ('LIMIT_REACHED') {
+                <p class="alert alert-info">
+                  您已購買 {{ item.purchasedQuantity }} 盒，已達每人限購數量。
+                </p>
+              }
+            }
+
+            <form class="order-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              <div class="form-field">
+                <label for="quantity">購買數量</label>
+                <input
+                  id="quantity"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  [max]="maxQuantity()"
+                  step="1"
+                  formControlName="quantity"
+                  [attr.aria-invalid]="quantity.touched && quantity.invalid"
+                  aria-describedby="quantity-hint"
+                />
+                @if (quantity.touched && quantity.errors; as errors) {
+                  <p id="quantity-hint" class="field-error">
+                    @if (errors['required']) {
+                      請輸入購買數量
+                    } @else if (errors['integer']) {
+                      請輸入整數
+                    } @else if (errors['min']) {
+                      至少購買 1 盒
+                    } @else if (errors['maxPurchasable']) {
+                      最多只能購買 {{ errors['maxPurchasable'].max }} 盒
+                    }
+                  </p>
+                } @else if (!blockReason()) {
+                  <p id="quantity-hint" class="hint">最多可購買 {{ maxQuantity() }} 盒</p>
+                }
+              </div>
+
+              <button type="submit" class="button button-primary" [disabled]="blockReason()">
+                下一步：確認訂單
+              </button>
+            </form>
+          </div>
+        </article>
+      }
+    }
+  }
+</div>

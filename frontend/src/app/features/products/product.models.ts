@@ -20,6 +20,13 @@ export interface Product {
   imageUrl: string;
 }
 
+/** GET /api/products/{code}：多了依目前登入者計算的已購數量與剩餘可買數量。 */
+export interface ProductDetail extends Product {
+  purchasedQuantity: number;
+  /** 限購數量 − 已購數量（未考慮庫存） */
+  remainingLimit: number;
+}
+
 export const PRODUCT_CATEGORIES: readonly ProductCategory[] = ['TANK', 'FIGHTER', 'BATTLESHIP'];
 
 export const CATEGORY_LABELS: Record<ProductCategory, string> = {
