@@ -1,26 +1,11 @@
 <section aria-labelledby="products-title">
   <h1 id="products-title">商品列表</h1>
 
-  <div class="filters" role="group" aria-label="依類別篩選">
-    <button
-      type="button"
-      class="filter"
-      [attr.aria-pressed]="selectedCategory() === null"
-      (click)="selectCategory(null)"
-    >
-      全部 <span class="count">{{ totalCount() }}</span>
-    </button>
-    @for (category of categories; track category) {
-      <button
-        type="button"
-        class="filter"
-        [attr.aria-pressed]="selectedCategory() === category"
-        (click)="selectCategory(category)"
-      >
-        {{ categoryLabels[category] }} <span class="count">{{ counts()[category] }}</span>
-      </button>
-    }
-  </div>
+  <app-category-filter
+    [selected]="selectedCategory()"
+    [counts]="counts()"
+    (categoryChange)="selectCategory($event)"
+  />
 
   <div aria-live="polite">
     @switch (state()) {

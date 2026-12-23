@@ -1,0 +1,20 @@
+<div class="filters" role="group" aria-label="依類別篩選">
+  <button
+    type="button"
+    class="filter"
+    [attr.aria-pressed]="selected() === null"
+    (click)="categoryChange.emit(null)"
+  >
+    全部 <span class="count">{{ total() }}</span>
+  </button>
+  @for (category of categories; track category) {
+    <button
+      type="button"
+      class="filter"
+      [attr.aria-pressed]="selected() === category"
+      (click)="categoryChange.emit(category)"
+    >
+      {{ labels[category] }} <span class="count">{{ counts()[category] }}</span>
+    </button>
+  }
+</div>

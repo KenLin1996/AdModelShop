@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ProductApi } from './product-api';
+import { CategoryFilter } from './category-filter';
 import { ProductCard } from './product-card';
 import {
   countByCategory,
@@ -9,13 +10,13 @@ import {
   parseCategoryParam,
   toCategoryParam,
 } from './product-filter';
-import { CATEGORY_LABELS, PRODUCT_CATEGORIES, Product, ProductCategory } from './product.models';
+import { Product, ProductCategory } from './product.models';
 
 type LoadState = 'loading' | 'loaded' | 'error';
 
 @Component({
   selector: 'app-product-list-page',
-  imports: [ProductCard],
+  imports: [CategoryFilter, ProductCard],
   templateUrl: './product-list-page.html',
   styleUrl: './product-list-page.css',
 })
@@ -26,9 +27,6 @@ export class ProductListPage {
 
   /** 由網址 ?category= 帶入（withComponentInputBinding）；放在網址上，重新整理與分享連結都會保留篩選 */
   readonly category = input<string>();
-
-  protected readonly categories = PRODUCT_CATEGORIES;
-  protected readonly categoryLabels = CATEGORY_LABELS;
 
   protected readonly state = signal<LoadState>('loading');
   private readonly products = signal<Product[]>([]);

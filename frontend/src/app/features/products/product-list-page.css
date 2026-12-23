@@ -3,34 +3,9 @@ h1 {
   font-size: 1.5rem;
 }
 
-/* 手機上按鈕太多時換行，不會撐出水平捲軸 */
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+/* 元件之間的間距由父元件決定，CategoryFilter 本身不帶外距，放到別處也能用 */
+app-category-filter {
   margin-bottom: var(--space-6);
-}
-
-.filter {
-  min-height: 2.5rem;
-  padding: var(--space-1) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  cursor: pointer;
-}
-
-.filter[aria-pressed='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.count {
-  opacity: 0.75;
-  font-size: 0.875rem;
 }
 
 /*
