@@ -16,6 +16,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/products/product-list-page').then((m) => m.ProductListPage),
   },
+  {
+    path: 'products/:code',
+    title: '商品詳情｜燈的模型選物店',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/products/product-detail-page').then((m) => m.ProductDetailPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'products' },
   // 不存在的網址導到商品列表；未登入時再由 authGuard 導回登入頁
   { path: '**', redirectTo: 'products' },

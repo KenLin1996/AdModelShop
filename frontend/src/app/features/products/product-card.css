@@ -1,0 +1,123 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.card-sold-out img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.image-frame {
+  position: relative;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.badge-vip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: #f6e7b8;
+  color: #6b4e00;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* 內容撐滿卡片高度，讓同一列卡片的按鈕對齊在底部 */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.status {
+  font-weight: 600;
+}
+
+.status-ON_SALE {
+  color: var(--color-primary);
+}
+
+.status-NOT_ON_SALE_YET {
+  color: #8a5a00;
+}
+
+.status-SOLD_OUT {
+  color: var(--color-danger);
+}
+
+.name {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.price {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.facts {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.facts div {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.facts dt {
+  color: var(--color-text-muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.sale-time {
+  margin: 0;
+  color: #8a5a00;
+  font-size: 0.875rem;
+}
+
+.action {
+  margin-top: auto;
+  text-decoration: none;
+}
+
+span.action {
+  cursor: default;
+  opacity: 0.6;
+}

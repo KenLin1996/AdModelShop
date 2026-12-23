@@ -1,0 +1,61 @@
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.5rem;
+}
+
+/* 元件之間的間距由父元件決定，CategoryFilter 本身不帶外距，放到別處也能用 */
+app-category-filter {
+  margin-bottom: var(--space-6);
+}
+
+/*
+ * 自動決定欄數：每張卡片至少 16rem 寬，放得下幾欄就幾欄。
+ * 手機 1 欄、平板 2 欄、桌面 3～4 欄，不需要逐一寫 media query。
+ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * 格子（li）會被 Grid 拉成同一列最高的高度，但裡面的卡片不會跟著撐開；
+ * 讓 li 也是 grid，卡片就填滿整格，同一列卡片等高、按鈕對齊底部。
+ */
+.grid > li {
+  display: grid;
+}
+
+.skeleton {
+  height: 24rem;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #e8e6e0 25%, #f1efea 50%, #e8e6e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* 使用者在系統設定減少動態效果時，不播放載入動畫 */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
