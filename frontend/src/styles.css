@@ -4,30 +4,34 @@
  * 狀態色（成功／警告／錯誤）取自它的後台設計稿，前台的錯誤顏色是主色，購物流程需要一眼分辨，所以不沿用。
  */
 :root {
+  /*
+   * 每個顏色用 light-dark(淺色值, 深色值)，由 color-scheme 決定取哪一個：
+   * 跟隨系統的淺色／深色設定。
+   */
   color-scheme: light dark;
 
-  --color-bg: #f2f4f6;
-  --color-surface: #ffffff;
-  --color-band: #e5e9ed;
-  --color-text: #15191e;
-  --color-text-muted: #51585f;
-  --color-border: #d7dce1;
-  --color-primary: #1d5c86;
-  --color-primary-hover: #164a6c;
-  --color-on-primary: #ffffff;
-  --color-nav: #22323f;
-  --color-nav-line: #13202a;
-  --color-on-nav: #ffffff;
+  /* 淺色背景帶一點品牌藍，白色卡片放上去比純灰底明顯，也跟頂欄同色系 */
+  --color-bg: light-dark(#e8eef3, #13171a);
+  --color-surface: light-dark(#ffffff, #20272c);
+  --color-text: light-dark(#15191e, #d9dde1);
+  --color-text-muted: light-dark(#51585f, #a2abb3);
+  --color-border: light-dark(#d7dce1, #3a434b);
+  /* 輸入框、次要按鈕這類「要看得出可以操作」的元件邊框，對背景至少 3:1（WCAG 1.4.11） */
+  --color-border-strong: light-dark(#868f97, #6e7983);
+  --color-primary: light-dark(#1d5c86, #7db8de);
+  --color-primary-hover: light-dark(#164a6c, #9ccbe8);
+  --color-on-primary: light-dark(#ffffff, #10161a);
+  --color-nav: light-dark(#22323f, #1b2730);
+  /* 深色模式頁面底色本身就很暗，頂欄下緣線改用比底色亮的顏色才分得出界線 */
+  --color-nav-line: light-dark(#13202a, #2f3f4b);
   --color-logo-accent: #8dc3e6;
-  --color-success: #2f6b3a;
-  --color-warning: #8a5a00;
-  --color-danger: #a32518;
-  --color-danger-bg: #fbeceb;
-  --color-info-bg: #e3edf5;
-  --color-highlight-bg: #f6e7b8;
-  --color-highlight-text: #6b4e00;
-  --color-skeleton: #e5e9ed;
-  --color-skeleton-shine: #f2f4f6;
+  --color-success: light-dark(#2f6b3a, #7bbd88);
+  --color-warning: light-dark(#8a5a00, #e0b060);
+  --color-danger: light-dark(#a32518, #f08a7a);
+  --color-danger-bg: light-dark(#fbeceb, #3a1f1b);
+  --color-info-bg: light-dark(#e3edf5, #1d2a34);
+  --color-highlight-bg: light-dark(#f6e7b8, #4a3b12);
+  --color-highlight-text: light-dark(#6b4e00, #f0d68a);
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -36,39 +40,25 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
+  /* 可點的卡片滑過時浮起的陰影；深色模式陰影看不太出來，只加一點深色 */
+  --shadow-card-hover:
+    0 4px 8px light-dark(rgb(22 40 56 / 0.13), rgb(0 0 0 / 0.4)),
+    0 10px 24px light-dark(rgb(22 40 56 / 0.13), rgb(0 0 0 / 0.4));
+
   --radius: 0.5rem;
   --radius-card: 0.75rem;
-  --content-width: 72rem;
-  --font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', system-ui, sans-serif;
-  /* 內文行高沿用模型工坊（適合閱讀）；卡片、表格這類短資訊加數字的區塊用較緊的行高 */
-  --line-height-body: 1.75;
-  --line-height-compact: 1.5;
-}
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
 
-/* 跟隨系統的深色模式設定 */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #13171a;
-    --color-surface: #1c2125;
-    --color-band: #232a30;
-    --color-text: #d9dde1;
-    --color-text-muted: #a2abb3;
-    --color-border: #30373d;
-    --color-primary: #7db8de;
-    --color-primary-hover: #9ccbe8;
-    --color-on-primary: #10161a;
-    --color-nav: #1b2730;
-    --color-nav-line: #0d151b;
-    --color-success: #7bbd88;
-    --color-warning: #e0b060;
-    --color-danger: #f08a7a;
-    --color-danger-bg: #3a1f1b;
-    --color-info-bg: #1d2a34;
-    --color-highlight-bg: #4a3b12;
-    --color-highlight-text: #f0d68a;
-    --color-skeleton: #232a30;
-    --color-skeleton-shine: #2c343b;
-  }
+  /*
+   * 字級只有四級，層級主要靠粗細與顏色區分；差 1～2px 的字級看不出層級，只會顯得不一致。
+   * sm 次要資訊／base 內文與按鈕（標題用粗體區分）／lg 價格與商品名／xl 頁面標題與最重要的數字
+   */
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  /* 卡片、表格這類短資訊加數字的區塊，用比內文緊的行高 */
+  --line-height-compact: 1.5;
 }
 
 *,
@@ -86,9 +76,24 @@ body {
   min-height: 100vh;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: 1.0625rem;
-  line-height: var(--line-height-body);
+  /*
+   * 只用系統字型，不載入網路字型：中文字型檔很大，為字型多送請求不划算。
+   * 英數字型排在前面，瀏覽器逐字挑字型，英文與數字（價格、訂單編號）由系統 UI 字型顯示，
+   * 中文字再往後找各平台的中文字型（macOS／iOS、Windows、Android／Linux）。
+   */
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'PingFang TC',
+    'Microsoft JhengHei',
+    'Noto Sans TC',
+    'Noto Sans CJK TC',
+    sans-serif;
+  font-size: var(--font-size-base);
+  /* 內文行高沿用模型工坊，適合閱讀中文 */
+  line-height: 1.75;
   letter-spacing: 0.01em;
 }
 
@@ -96,6 +101,16 @@ h1,
 h2,
 h3 {
   line-height: 1.3;
+}
+
+/* 標題預設也落在字級表裡，避免新頁面忘了設定時用到瀏覽器預設的 2em 大標題 */
+h1 {
+  font-size: var(--font-size-xl);
+}
+
+h2,
+h3 {
+  font-size: var(--font-size-base);
 }
 
 img {
@@ -112,7 +127,7 @@ img {
 
 .container {
   width: 100%;
-  max-width: var(--content-width);
+  max-width: 72rem;
   margin-inline: auto;
   padding-inline: var(--space-4);
 }
@@ -128,7 +143,12 @@ img {
   border-radius: var(--radius);
   font: inherit;
   font-weight: 600;
+  text-decoration: none; /* 用 <a> 做的按鈕不要有連結底線，外框和底線同時出現會分不清是按鈕還是連結 */
   cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .button-primary {
@@ -142,8 +162,20 @@ img {
 
 .button-secondary {
   background: transparent;
-  border-color: var(--color-border);
+  border-color: var(--color-border-strong);
   color: var(--color-text);
+}
+
+/* 次要按鈕放在白色卡片上、也放在頁面底色上，滑過時用半透明的主色當底，兩種背景都看得出變化 */
+.button-secondary:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  color: var(--color-primary);
+}
+
+/* 按下時往下壓 1px，讓點擊有回饋（觸控裝置沒有滑過狀態，這是唯一的回饋） */
+.button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .button:disabled {
@@ -164,7 +196,7 @@ img {
 .form-field input {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   font: inherit;
   background: var(--color-surface);
@@ -178,7 +210,7 @@ img {
 .field-error {
   margin: 0;
   color: var(--color-danger);
-  font-size: 0.875rem;
+  font-size: var(--font-size-sm);
 }
 
 .alert {
@@ -197,6 +229,55 @@ img {
 }
 
 /* 只給螢幕閱讀器讀的文字 */
+/* 麵包屑：沿用模型工坊的樣式，小字、灰色，以「›」分隔 */
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.breadcrumb li + li::before {
+  content: '›';
+  margin-right: var(--space-2);
+}
+
+.breadcrumb a {
+  color: var(--color-primary);
+}
+
+/*
+ * 頁面底部的按鈕列：手機全寬上下排列，主要按鈕（DOM 中的最後一個）排在最上面，拇指最容易按到；
+ * 寬螢幕左右兩端對齊，返回類的按鈕在左、主要按鈕在右
+ */
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+}
+
+@media (min-width: 36rem) {
+  .actions {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+/* 卡片外觀：白底、邊框、圓角與陰影；各元件只寫自己的間距與排版 */
+.surface {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  /* 淺色模式用帶藍的淡陰影讓卡片浮在背景上；深色模式陰影看不出來，改靠較亮的底色與邊框區分 */
+  box-shadow:
+    0 1px 2px light-dark(rgb(22 40 56 / 0.07), transparent),
+    0 2px 8px light-dark(rgb(22 40 56 / 0.07), transparent);
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

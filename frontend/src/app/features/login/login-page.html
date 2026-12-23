@@ -1,4 +1,4 @@
-<section class="login" aria-labelledby="login-title">
+<section class="login surface" aria-labelledby="login-title">
   <h1 id="login-title">會員登入</h1>
 
   @if (reason() === 'expired') {
@@ -35,7 +35,9 @@
         formControlName="password"
         autocomplete="current-password"
         [attr.aria-invalid]="showError(form.controls.password)"
-        [attr.aria-describedby]="showError(form.controls.password) ? 'password-error' : 'password-hint'"
+        [attr.aria-describedby]="
+          showError(form.controls.password) ? 'password-error' : 'password-hint'
+        "
       />
       @if (showError(form.controls.password)) {
         <p id="password-error" class="field-error">

@@ -13,7 +13,7 @@ import { Component } from '@angular/core';
       padding-block: var(--space-4);
       border-top: 1px solid var(--color-border);
       color: var(--color-text-muted);
-      font-size: 0.875rem;
+      font-size: var(--font-size-sm);
       text-align: center;
     }
 

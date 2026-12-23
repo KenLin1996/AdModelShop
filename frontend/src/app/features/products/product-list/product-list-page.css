@@ -1,6 +1,6 @@
 h1 {
   margin: 0 0 var(--space-4);
-  font-size: 1.5rem;
+  font-size: var(--font-size-xl);
 }
 
 /* 元件之間的間距由父元件決定，CategoryFilter 本身不帶外距，放到別處也能用 */
@@ -34,9 +34,9 @@ app-category-filter {
   border-radius: var(--radius-card);
   background: linear-gradient(
     90deg,
-    var(--color-skeleton) 25%,
-    var(--color-skeleton-shine) 50%,
-    var(--color-skeleton) 75%
+    light-dark(#d8e0e7, #232a30) 25%,
+    light-dark(#eef2f6, #2c343b) 50%,
+    light-dark(#d8e0e7, #232a30) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.2s ease-in-out infinite;
