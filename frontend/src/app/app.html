@@ -1,5 +1,6 @@
+<a class="skip-link" href="#main" (click)="skipToMain($event)">跳到主要內容</a>
 <app-site-header />
-<main class="container main">
+<main id="main" class="container main" tabindex="-1" #mainContent>
   <router-outlet />
 </main>
 <app-site-footer />
