@@ -32,6 +32,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/checkout/checkout-confirm-page').then((m) => m.CheckoutConfirmPage),
   },
+  {
+    path: 'orders/:id',
+    title: '訂單成立｜燈的模型選物店',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'products' },
   // 不存在的網址導到商品列表；未登入時再由 authGuard 導回登入頁
   { path: '**', redirectTo: 'products' },

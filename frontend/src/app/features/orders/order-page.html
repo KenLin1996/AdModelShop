@@ -1,0 +1,44 @@
+<div aria-live="polite">
+  @switch (state()) {
+    @case ('loading') {
+      <p class="loading" aria-busy="true">訂單資料載入中…</p>
+    }
+    @case ('not-found') {
+      <app-error-panel message="找不到這筆訂單。" [retryLabel]="null">
+        <a class="button button-secondary" routerLink="/products">回商品列表</a>
+      </app-error-panel>
+    }
+    @case ('error') {
+      <app-error-panel message="訂單資料載入失敗，請稍後再試。" (retry)="load()" />
+    }
+    @case ('loaded') {
+      @if (order(); as item) {
+        <section class="order" aria-labelledby="order-title">
+          <div class="heading">
+            <h1 id="order-title">訂單已成立</h1>
+            <p>感謝您的購買，訂單資訊如下。</p>
+          </div>
+
+          <dl class="meta">
+            <div>
+              <dt>訂單編號</dt>
+              <dd class="order-id">{{ item.id }}</dd>
+            </div>
+            <div>
+              <dt>成立時間</dt>
+              <dd>{{ item.createdAt | date: 'yyyy/MM/dd HH:mm:ss' : '+0800' }}</dd>
+            </div>
+            <div>
+              <dt>訂單狀態</dt>
+              <dd>{{ statusLabels[item.status] }}</dd>
+            </div>
+          </dl>
+
+          <app-order-summary [amounts]="item" />
+
+          <a class="button button-primary" routerLink="/products">繼續購物</a>
+        </section>
+      }
+    }
+  }
+</div>
