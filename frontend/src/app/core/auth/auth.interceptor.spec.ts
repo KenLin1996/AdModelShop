@@ -69,6 +69,19 @@ describe('authInterceptor', () => {
     expect(receivedStatus).toBe(401);
   });
 
+  it('apiResponse401_keepsPendingCheckout', () => {
+    // 重新登入回到確認頁後要沿用同一個 Idempotency-Key，才不會重複建單
+    storeSession();
+    const checkout = JSON.stringify({ productCode: 'P001', quantity: 1, key: 'k1' });
+    sessionStorage.setItem('shop.checkout', checkout);
+    const { client, http } = setup();
+
+    client.post('/api/orders', {}).subscribe({ error: () => undefined });
+    http.expectOne('/api/orders').flush(null, { status: 401, statusText: 'Unauthorized' });
+
+    expect(sessionStorage.getItem('shop.checkout')).toBe(checkout);
+  });
+
   it('loginResponse401_doesNotRedirect', () => {
     const { client, http, navigate } = setup();
 

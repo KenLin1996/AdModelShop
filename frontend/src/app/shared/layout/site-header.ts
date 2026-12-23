@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/theme/theme.service';
+import { IdempotencyKeyStore } from '../../features/checkout/idempotency-key-store';
 import { CrownIcon } from '../ui/crown-icon';
 import { ThemeIcon } from '../ui/theme-icon';
 import { BrandLogo } from './brand-logo';
@@ -22,6 +23,7 @@ export class SiteHeader {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly checkoutStore = inject(IdempotencyKeyStore);
   protected readonly theme = inject(ThemeService);
 
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
@@ -74,8 +76,14 @@ export class SiteHeader {
     }
   }
 
+  /**
+   * 使用者主動登出：連同結帳暫存一起清掉，共用電腦時下一位使用者不會接手上一筆結帳。
+   * token 到期被導回登入（authInterceptor）時則保留：重新登入回到確認頁後，
+   * 重送仍用同一個 Idempotency-Key，萬一上一次其實已經成立，後端不會重複建單。
+   */
   protected logout(): void {
     this.auth.logout();
+    this.checkoutStore.clear();
     void this.router.navigate(['/login']);
   }
 }
