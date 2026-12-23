@@ -1,0 +1,8 @@
+# 壓測用的覆寫設定，搭配根目錄的 docker-compose.yml 使用（用法見 loadtest/README.md）
+services:
+  backend:
+    environment:
+      # LoadTest 環境才會建立 1000 個壓測帳號
+      ASPNETCORE_ENVIRONMENT: LoadTest
+      # 下單限流的桶子容量；第三組「關閉限流」時改成很大的值
+      RateLimit__CreateOrder__TokenLimit: ${CREATE_ORDER_TOKEN_LIMIT:-5}
