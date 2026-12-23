@@ -60,6 +60,13 @@ public sealed class OrdersController(OrderService orderService) : ControllerBase
         };
     }
 
+    /// <summary>我的訂單：只回傳目前登入者的訂單，新的在前。</summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> List(CancellationToken cancellationToken) =>
+        Ok(await orderService.ListAsync(User.GetUserId(), cancellationToken));
+
     [HttpGet("{id}")]
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

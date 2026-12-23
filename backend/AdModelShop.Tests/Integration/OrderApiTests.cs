@@ -114,6 +114,47 @@ public class OrderApiTests(TestWebApplicationFactory factory) : IClassFixture<Te
     }
 
     [Fact]
+    public async Task List_WithoutToken_ReturnsUnauthorized()
+    {
+        var response = await factory.CreateClient().GetAsync(OrdersPath);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task List_NoOrders_ReturnsEmptyArray()
+    {
+        // 共用主機上其他測試會建立訂單，用獨立的測試主機確保這個使用者沒有訂單
+        await using var isolatedFactory = new TestWebApplicationFactory();
+        var client = await isolatedFactory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+
+        using var body = await ReadJsonAsync(await client.GetAsync(OrdersPath));
+
+        Assert.Equal(JsonValueKind.Array, body.RootElement.ValueKind);
+        Assert.Equal(0, body.RootElement.GetArrayLength());
+    }
+
+    [Fact]
+    public async Task List_ReturnsOnlyOwnOrdersNewestFirst()
+    {
+        await using var isolatedFactory = new TestWebApplicationFactory();
+        var member = await isolatedFactory.CreateClient().LoginAsync(MemberEmail, MemberPassword);
+        var vip = await isolatedFactory.CreateClient().LoginAsync(VipEmail, VipPassword);
+        var first = await CreateOrderAsync(member);
+        var othersOrder = await CreateOrderAsync(vip);
+        var second = await CreateOrderAsync(member);
+
+        var response = await member.GetAsync(OrdersPath);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var body = await ReadJsonAsync(response);
+        var ids = body.RootElement.EnumerateArray().Select(order => order.GetProperty("id").GetString()).ToList();
+        // 測試主機的時間固定，三筆成立時間相同，靠編號決定先後
+        Assert.Equal([second, first], ids);
+        Assert.DoesNotContain(othersOrder, ids);
+    }
+
+    [Fact]
     public async Task Create_ExceedsRateLimit_ReturnsTooManyRequestsWithRetryAfter()
     {
         // 桶子只有 2 個、60 秒才補 1 個，測試期間不會被補回

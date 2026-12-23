@@ -76,6 +76,13 @@ public sealed class OrderService(
         return order is not null && order.UserId == userId ? OrderResponse.From(order) : null;
     }
 
+    /// <summary>目前使用者的訂單清單；使用者 Id 一律取自 token，不接受前端指定，所以查不到別人的訂單。</summary>
+    public async Task<IReadOnlyList<OrderResponse>> ListAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var userOrders = await orders.FindByUserAsync(userId, cancellationToken);
+        return userOrders.Select(OrderResponse.From).ToList();
+    }
+
     private async Task<CreateOrderResult> CreateOnceAsync(Guid userId, OrderRequest request)
     {
         var user = await users.FindByIdAsync(userId)
