@@ -1,4 +1,9 @@
-<h1>確認訂單</h1>
+<app-checkout-steps [current]="2" />
+
+<div class="heading">
+  <h1>確認訂單</h1>
+  <p>請確認以下內容，按下「確認購買」後即成立訂單。</p>
+</div>
 
 <div aria-live="polite">
   @switch (state()) {
@@ -24,19 +29,15 @@
           </ul>
         </div>
         <div class="actions">
-          <a class="button button-secondary" [routerLink]="productLink()">回商品頁修改</a>
           <a class="button button-secondary" routerLink="/products">回商品列表</a>
+          <a class="button button-primary" [routerLink]="productLink()">回商品頁修改</a>
         </div>
       </div>
     }
     @case ('valid') {
       @if (validation(); as summary) {
-        <p class="alert alert-info">檢核通過，請確認以下內容後送出。</p>
         <app-order-summary [amounts]="summary" />
-        <p class="note">
-          目前剩餘庫存 {{ summary.remainingStock }} 盒，您還可以購買
-          {{ summary.remainingLimit }} 盒。 實際以送出時的庫存為準。
-        </p>
+        <p class="note">限量商品庫存有限，實際以送出當下的庫存為準。</p>
 
         @if (retryAfterSeconds() > 0) {
           <p class="alert alert-error">目前購買人數眾多，請 {{ retryAfterSeconds() }} 秒後再試</p>
@@ -45,7 +46,9 @@
           <p class="alert alert-error">{{ message }}</p>
         }
 
+        <!-- 「上一步」在左、「下一步」在右；手機上下排列時主要按鈕在上（見 CSS） -->
         <div class="actions">
+          <a class="button button-secondary" [routerLink]="productLink()">修改數量</a>
           <button
             type="button"
             class="button button-primary"
@@ -60,7 +63,6 @@
               確認購買
             }
           </button>
-          <a class="button button-secondary" [routerLink]="productLink()">修改數量</a>
         </div>
       }
     }

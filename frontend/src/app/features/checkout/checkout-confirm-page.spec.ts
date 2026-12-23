@@ -64,8 +64,9 @@ describe('CheckoutConfirmPage', () => {
     request.flush(makeValidation());
     await fixture.whenStable();
 
-    expect(element.textContent).toContain('檢核通過');
-    expect(element.textContent).toContain('NT$ 2,400');
+    expect(element.querySelector('app-order-summary')?.textContent).toContain('NT$ 2,400');
+    // 結帳步驟停在第 2 步
+    expect(element.querySelector('[aria-current="step"]')?.textContent).toContain('確認訂單');
     expect(confirmButton().disabled).toBe(false);
   });
 
@@ -86,7 +87,7 @@ describe('CheckoutConfirmPage', () => {
 
     expect(element.textContent).toContain('此商品限 VIP 會員購買');
     expect(element.textContent).toContain('每人限購 1 個');
-    expect(element.textContent).not.toContain('確認購買');
+    expect(confirmButton()).toBeUndefined();
   });
 
   it('rapidClicks_sendsOnlyOneCreateRequest', async () => {
