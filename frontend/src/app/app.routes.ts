@@ -25,6 +25,13 @@ export const routes: Routes = [
         (m) => m.ProductDetailPage,
       ),
   },
+  {
+    path: 'checkout/confirm',
+    title: '確認訂單｜燈的模型選物店',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/checkout/checkout-confirm-page').then((m) => m.CheckoutConfirmPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'products' },
   // 不存在的網址導到商品列表；未登入時再由 authGuard 導回登入頁
   { path: '**', redirectTo: 'products' },

@@ -1,0 +1,70 @@
+<h1>確認訂單</h1>
+
+<div aria-live="polite">
+  @switch (state()) {
+    @case ('validating') {
+      <p class="loading" aria-busy="true">正在檢核訂單…</p>
+    }
+    @case ('invalid') {
+      <app-error-panel message="購買資訊不完整，請回商品頁重新選擇。" [retryLabel]="null">
+        <a class="button button-secondary" routerLink="/products">回商品列表</a>
+      </app-error-panel>
+    }
+    @case ('error') {
+      <app-error-panel message="訂單檢核失敗，請稍後再試。" (retry)="validate()" />
+    }
+    @case ('rejected') {
+      <div class="rejected">
+        <div class="alert alert-error">
+          <p>無法建立訂單：</p>
+          <ul>
+            @for (item of rejections(); track item.code) {
+              <li>{{ item.message }}</li>
+            }
+          </ul>
+        </div>
+        <div class="actions">
+          <a class="button button-secondary" [routerLink]="productLink()">回商品頁修改</a>
+          <a class="button button-secondary" routerLink="/products">回商品列表</a>
+        </div>
+      </div>
+    }
+    @case ('valid') {
+      @if (validation(); as summary) {
+        <p class="alert alert-info">檢核通過，請確認以下內容後送出。</p>
+        <app-order-summary [amounts]="summary" />
+        <p class="note">
+          目前剩餘庫存 {{ summary.remainingStock }} 盒，您還可以購買
+          {{ summary.remainingLimit }} 盒。 實際以送出時的庫存為準。
+        </p>
+
+        @if (retryAfterSeconds() > 0) {
+          <p class="alert alert-error">目前購買人數眾多，請 {{ retryAfterSeconds() }} 秒後再試</p>
+        }
+        @if (submitError(); as message) {
+          <p class="alert alert-error">{{ message }}</p>
+        }
+
+        <div class="actions">
+          <button
+            type="button"
+            class="button button-primary"
+            [disabled]="submitting() || retryAfterSeconds() > 0"
+            (click)="confirm()"
+          >
+            @if (submitting()) {
+              送出中…
+            } @else if (retryAfterSeconds() > 0) {
+              請稍候 {{ retryAfterSeconds() }} 秒
+            } @else {
+              確認購買
+            }
+          </button>
+          <a class="button button-secondary" [routerLink]="productLink()">修改數量</a>
+        </div>
+      }
+    }
+  }
+</div>
+
+<p class="visually-hidden" aria-live="assertive">{{ announcement() }}</p>
