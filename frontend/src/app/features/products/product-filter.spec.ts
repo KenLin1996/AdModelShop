@@ -1,4 +1,9 @@
-import { countByCategory, filterByCategory, parseCategoryParam, toCategoryParam } from './product-filter';
+import {
+  countByCategory,
+  filterByCategory,
+  parseCategoryParam,
+  toCategoryParam,
+} from './product-filter';
 import { SAMPLE_PRODUCTS } from './testing';
 
 describe('product-filter', () => {

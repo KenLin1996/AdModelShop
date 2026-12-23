@@ -13,8 +13,13 @@ export function toCategoryParam(category: ProductCategory | null): string | null
   return category?.toLowerCase() ?? null;
 }
 
-export function filterByCategory(products: readonly Product[], category: ProductCategory | null): Product[] {
-  return category === null ? [...products] : products.filter((product) => product.category === category);
+export function filterByCategory(
+  products: readonly Product[],
+  category: ProductCategory | null,
+): Product[] {
+  return category === null
+    ? [...products]
+    : products.filter((product) => product.category === category);
 }
 
 export function countByCategory(products: readonly Product[]): Record<ProductCategory, number> {

@@ -3,7 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ProductApi } from './product-api';
 import { ProductCard } from './product-card';
-import { countByCategory, filterByCategory, parseCategoryParam, toCategoryParam } from './product-filter';
+import {
+  countByCategory,
+  filterByCategory,
+  parseCategoryParam,
+  toCategoryParam,
+} from './product-filter';
 import { CATEGORY_LABELS, PRODUCT_CATEGORIES, Product, ProductCategory } from './product.models';
 
 type LoadState = 'loading' | 'loaded' | 'error';

@@ -1,7 +1,13 @@
 @let item = product();
 <article class="card" [class.card-sold-out]="item.status === 'SOLD_OUT'">
   <div class="image-frame">
-    <img [ngSrc]="item.imageUrl" width="640" height="480" [priority]="priority()" [alt]="item.name" />
+    <img
+      [ngSrc]="item.imageUrl"
+      width="640"
+      height="480"
+      [priority]="priority()"
+      [alt]="item.name"
+    />
     @if (item.vipOnly) {
       <span class="badge badge-vip">VIP 會員限定</span>
     }
