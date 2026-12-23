@@ -58,7 +58,17 @@ builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // 記憶體資料要在整個程式期間共用同一份，所以註冊為 Singleton
 builder.Services.AddSingleton<IUserRepository>(sp =>
-    new InMemoryUserRepository(SeedData.CreateUsers(sp.GetRequiredService<IPasswordHasher<User>>())));
+{
+    var passwordHasher = sp.GetRequiredService<IPasswordHasher<User>>();
+    var users = SeedData.CreateUsers(passwordHasher);
+    // 壓測帳號的密碼公開在 loadtest/README.md，只在 LoadTest 環境建立，正式環境不會有這批帳號
+    if (sp.GetRequiredService<IHostEnvironment>().IsEnvironment("LoadTest"))
+    {
+        users = users.Concat(SeedData.CreateLoadTestUsers(passwordHasher));
+    }
+
+    return new InMemoryUserRepository(users);
+});
 builder.Services.AddSingleton<IProductRepository>(sp =>
     new InMemoryProductRepository(SeedData.CreateProducts(sp.GetRequiredService<IOptions<ShopOptions>>().Value)));
 builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();

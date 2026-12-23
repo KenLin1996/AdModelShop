@@ -17,6 +17,35 @@ public static class SeedData
             Guid.Parse("8f6d3c2a-1b4e-4f7a-9c5d-2e8b1a6f4c02"), "member@example.com", "陳小華", MemberTier.Regular, "Demo5678");
     }
 
+    public const int LoadTestUserCount = 1000;
+    public const string LoadTestPassword = "LoadTest1234";
+
+    /// <summary>
+    /// 壓測用的 VIP 帳號（loadtest0001@example.com～loadtest1000@example.com）。
+    /// 下單依會員限流、每人限購，只用兩個示範帳號無法模擬大量會員同時搶購。只在 LoadTest 環境建立。
+    /// </summary>
+    public static IEnumerable<User> CreateLoadTestUsers(IPasswordHasher<User> passwordHasher)
+    {
+        // 共用同一個雜湊：密碼雜湊刻意設計得很慢，逐一雜湊 1000 個帳號會讓啟動多花數十秒；
+        // 這批帳號密碼本來就公開、只存在壓測環境，共用鹽值不影響安全
+        var template = new User
+        {
+            Id = Guid.Empty, Email = string.Empty, Name = string.Empty, Tier = MemberTier.Vip, PasswordHash = string.Empty,
+        };
+        var passwordHash = passwordHasher.HashPassword(template, LoadTestPassword);
+
+        for (var i = 1; i <= LoadTestUserCount; i++)
+        {
+            yield return template with
+            {
+                Id = Guid.NewGuid(),
+                Email = $"loadtest{i:D4}@example.com",
+                Name = $"壓測會員{i:D4}",
+                PasswordHash = passwordHash,
+            };
+        }
+    }
+
     // 商品名稱為暫定，之後依實際照片調整
     public static IEnumerable<Product> CreateProducts(ShopOptions options)
     {
