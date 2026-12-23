@@ -1,0 +1,119 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { storeSession } from '../../../core/auth/testing';
+import { ProductDetail } from '../product.models';
+import { makeProductDetail } from '../testing';
+import { ProductDetailPage } from './product-detail-page';
+
+describe('ProductDetailPage', () => {
+  let fixture: ComponentFixture<ProductDetailPage>;
+  let element: HTMLElement;
+  let http: HttpTestingController;
+  let navigate: ReturnType<typeof vi.spyOn>;
+
+  async function render(product: ProductDetail, memberTier: 'VIP' | 'REGULAR' = 'VIP') {
+    storeSession({ user: { name: '測試', maskedEmail: 't**@example.com', memberTier } });
+    await TestBed.configureTestingModule({
+      imports: [ProductDetailPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(ProductDetailPage);
+    fixture.componentRef.setInput('code', product.code);
+    element = fixture.nativeElement;
+    await fixture.whenStable();
+    http.expectOne(`/api/products/${product.code}`).flush(product);
+    await fixture.whenStable();
+  }
+
+  afterEach(() => {
+    http.verify();
+    sessionStorage.clear();
+  });
+
+  const input = () => element.querySelector<HTMLInputElement>('#quantity')!;
+  const submitButton = () => element.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+  async function enterQuantity(value: string) {
+    input().value = value;
+    input().dispatchEvent(new Event('input'));
+    input().dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+  }
+
+  it('onSale_showsMaxPurchasableHint', async () => {
+    await render(makeProductDetail({ remainingLimit: 2, stock: 300 }));
+
+    expect(element.textContent).toContain('最多可購買 2 盒');
+    expect(input().disabled).toBe(false);
+  });
+
+  it('overMax_showsErrorAndDoesNotNavigate', async () => {
+    await render(makeProductDetail({ remainingLimit: 2 }));
+
+    await enterQuantity('3');
+    submitButton().click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('.field-error')?.textContent).toContain('最多只能購買 2 盒');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('decimal_showsIntegerError', async () => {
+    await render(makeProductDetail());
+
+    await enterQuantity('1.5');
+
+    expect(element.querySelector('.field-error')?.textContent).toContain('請輸入整數');
+  });
+
+  it('validQuantity_navigatesToConfirmWithQueryParams', async () => {
+    await render(makeProductDetail({ code: 'P002' }));
+
+    await enterQuantity('2');
+    submitButton().click();
+
+    expect(navigate).toHaveBeenCalledWith(['/checkout/confirm'], {
+      queryParams: { product: 'P002', quantity: 2 },
+    });
+  });
+
+  it('vipOnlyForRegularMember_showsReasonAndDisablesForm', async () => {
+    await render(makeProductDetail({ vipOnly: true }), 'REGULAR');
+
+    expect(element.textContent).toContain('此商品限 VIP 會員購買');
+    expect(input().disabled).toBe(true);
+    expect(submitButton().disabled).toBe(true);
+  });
+
+  it('notOnSaleYet_showsSaleTimeInTaiwanTime', async () => {
+    await render(
+      makeProductDetail({ status: 'NOT_ON_SALE_YET', saleStartsAt: '2027-01-01T02:00:00+00:00' }),
+    );
+
+    expect(element.textContent).toContain('2027/01/01 10:00');
+  });
+
+  it('notFound_showsMessageWithoutRetry', async () => {
+    storeSession();
+    await TestBed.configureTestingModule({
+      imports: [ProductDetailPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ProductDetailPage);
+    fixture.componentRef.setInput('code', 'P999');
+    element = fixture.nativeElement;
+    await fixture.whenStable();
+
+    http.expectOne('/api/products/P999').flush(null, { status: 404, statusText: 'Not Found' });
+    await fixture.whenStable();
+
+    expect(element.textContent).toContain('找不到這個商品');
+    expect(element.textContent).not.toContain('重新載入');
+  });
+});
