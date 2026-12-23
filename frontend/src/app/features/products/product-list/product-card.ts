@@ -1,7 +1,7 @@
 import { DatePipe, DecimalPipe, NgOptimizedImage } from '@angular/common';
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CATEGORY_LABELS, Product, STATUS_LABELS } from './product.models';
+import { CATEGORY_LABELS, Product, STATUS_LABELS } from '../product.models';
 
 @Component({
   selector: 'app-product-card',

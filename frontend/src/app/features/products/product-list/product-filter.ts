@@ -1,4 +1,4 @@
-import { PRODUCT_CATEGORIES, Product, ProductCategory } from './product.models';
+import { PRODUCT_CATEGORIES, Product, ProductCategory } from '../product.models';
 
 /**
  * 網址上的類別參數（?category=tank）轉成類別；沒有或不認得的值一律當成「全部」（null），

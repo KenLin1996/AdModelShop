@@ -1,4 +1,4 @@
-import { Product } from './product.models';
+import { Product, ProductDetail } from './product.models';
 
 /** 測試用商品資料；只覆寫該測試在意的欄位。 */
 export function makeProduct(overrides: Partial<Product> = {}): Product {
@@ -24,3 +24,7 @@ export const SAMPLE_PRODUCTS: Product[] = [
   makeProduct({ code: 'P003', name: '大和號戰艦', category: 'BATTLESHIP', vipOnly: true }),
   makeProduct({ code: 'P004', name: '雪曼戰車', category: 'TANK', status: 'NOT_ON_SALE_YET' }),
 ];
+
+export function makeProductDetail(overrides: Partial<ProductDetail> = {}): ProductDetail {
+  return { ...makeProduct(), purchasedQuantity: 0, remainingLimit: 3, ...overrides };
+}

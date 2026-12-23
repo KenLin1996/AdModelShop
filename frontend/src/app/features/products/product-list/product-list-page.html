@@ -17,10 +17,7 @@
         </ul>
       }
       @case ('error') {
-        <div class="message">
-          <p class="alert alert-error">商品資料載入失敗，請稍後再試。</p>
-          <button type="button" class="button button-primary" (click)="load()">重新載入</button>
-        </div>
+        <app-error-panel message="商品資料載入失敗，請稍後再試。" (retry)="load()" />
       }
       @case ('loaded') {
         @if (visibleProducts().length === 0) {

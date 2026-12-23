@@ -14,14 +14,29 @@ export const routes: Routes = [
     title: '商品列表｜燈的模型選物店',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/products/product-list-page').then((m) => m.ProductListPage),
+      import('./features/products/product-list/product-list-page').then((m) => m.ProductListPage),
   },
   {
     path: 'products/:code',
     title: '商品詳情｜燈的模型選物店',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/products/product-detail-page').then((m) => m.ProductDetailPage),
+      import('./features/products/product-detail/product-detail-page').then(
+        (m) => m.ProductDetailPage,
+      ),
+  },
+  {
+    path: 'checkout/confirm',
+    title: '確認訂單｜燈的模型選物店',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/checkout/checkout-confirm-page').then((m) => m.CheckoutConfirmPage),
+  },
+  {
+    path: 'orders/:id',
+    title: '訂單成立｜燈的模型選物店',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage),
   },
   { path: '', pathMatch: 'full', redirectTo: 'products' },
   // 不存在的網址導到商品列表；未登入時再由 authGuard 導回登入頁

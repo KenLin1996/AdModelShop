@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { CATEGORY_LABELS, PRODUCT_CATEGORIES, ProductCategory } from './product.models';
+import { CATEGORY_LABELS, PRODUCT_CATEGORIES, ProductCategory } from '../product.models';
 
 /**
  * 展示型元件：只依 input 畫出按鈕，點選時透過 output 通知父元件，

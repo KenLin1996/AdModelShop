@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryFilter } from './category-filter';
-import { ProductCategory } from './product.models';
+import { ProductCategory } from '../product.models';
 
 describe('CategoryFilter', () => {
   let fixture: ComponentFixture<CategoryFilter>;

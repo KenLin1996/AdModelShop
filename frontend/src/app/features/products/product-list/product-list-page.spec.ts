@@ -5,7 +5,7 @@ import { By } from '@angular/platform-browser';
 import { Router, provideRouter } from '@angular/router';
 import { ProductCard } from './product-card';
 import { ProductListPage } from './product-list-page';
-import { SAMPLE_PRODUCTS } from './testing';
+import { SAMPLE_PRODUCTS } from '../testing';
 
 describe('ProductListPage', () => {
   let fixture: ComponentFixture<ProductListPage>;

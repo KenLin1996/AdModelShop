@@ -1,0 +1,52 @@
+.loading {
+  color: var(--color-text-muted);
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  max-width: 48rem;
+}
+
+.order app-order-summary {
+  align-self: stretch;
+}
+
+.heading h1 {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary);
+  font-size: 1.5rem;
+}
+
+.heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.meta {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.meta div {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.meta dt {
+  min-width: 5em;
+  color: var(--color-text-muted);
+}
+
+.meta dd {
+  margin: 0;
+}
+
+/* 訂單編號是客服查詢用的，等寬字體方便辨識與抄寫 */
+.order-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+}

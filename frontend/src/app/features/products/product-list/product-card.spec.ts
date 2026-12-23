@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ProductCard } from './product-card';
-import { Product } from './product.models';
-import { makeProduct } from './testing';
+import { Product } from '../product.models';
+import { makeProduct } from '../testing';
 
 describe('ProductCard', () => {
   async function render(product: Product): Promise<HTMLElement> {
