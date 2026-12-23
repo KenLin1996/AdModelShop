@@ -15,37 +15,97 @@
 
 設計理念：**前端減少不必要的請求，後端保證資料正確。**每個技術決策的候選方案與取捨，請見 [docs/設計決策.md](docs/設計決策.md)。
 
+## 目錄
+
+1. [快速啟動](#1-快速啟動)
+2. [示範帳號與操作情境](#2-示範帳號與操作情境)
+3. [功能對照題目需求](#3-功能對照題目需求)
+4. [架構](#4-架構)
+5. [API 一覽](#5-api-一覽)
+6. [高併發處理](#6-高併發處理)
+7. [資安防護](#7-資安防護)
+8. [未實作的部分與預計做法](#8-未實作的部分與預計做法)
+9. [圖片來源](#9-圖片來源)
+
 ---
 
 ## 1. 快速啟動
 
+有兩種啟動方式，**只想看網站運作，建議用 Docker**：
+
+| | 方法一：Docker（建議） | 方法二：本機分別啟動 |
+|---|---|---|
+| 需要安裝 | Docker Desktop | .NET 10 SDK、Node.js 22 |
+| 指令 | 一行 | 前後端各開一個終端機 |
+| 網址 | <http://localhost:8080> | <http://localhost:4200> |
+| 適合 | 快速看成果 | 修改程式、查看 API 文件 |
+
+以下指令都從**專案根目錄**（`AdModelShop/`）開始執行。
+
 ### 方法一：Docker（建議）
 
-需要 [Docker Desktop](https://www.docker.com/products/docker-desktop/)。
+**事前準備**：安裝並**開啟** [Docker Desktop](https://www.docker.com/products/docker-desktop/)。可用以下指令確認：
+
+```bash
+docker compose version
+```
+
+**步驟 1：下載程式碼**
 
 ```bash
 git clone https://github.com/KenLin1996/AdModelShop.git
 cd AdModelShop
+```
+
+**步驟 2：建置並啟動**
+
+```bash
 docker compose up --build
 ```
 
-開啟 <http://localhost:8080>，用下方的[示範帳號](#2-示範帳號)登入。結束時按 `Ctrl + C`，再執行 `docker compose down`。
+第一次執行需要下載映像檔並建置，約需數分鐘。終端機出現 `Application started` 就代表啟動完成。
+
+**步驟 3：開啟網站**
+
+瀏覽器開啟 <http://localhost:8080>，用[示範帳號](#2-示範帳號與操作情境)登入。
+
+**停止**：在終端機按 `Ctrl + C`，再執行：
+
+```bash
+docker compose down
+```
 
 > `docker-compose.yml` 裡的 JWT 簽章密鑰**僅供示範**，讓 clone 下來就能啟動；正式環境必須改由祕密管理服務提供。
 
 ### 方法二：本機分別啟動前後端
 
-需要 [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) 與 [Node.js 22](https://nodejs.org/)。
+**事前準備**：安裝以下工具，並用指令確認版本。
 
-**後端**（<http://localhost:5080>）：JWT 簽章密鑰不放在 repo 裡，第一次啟動前用 user-secrets 設定一組隨機產生、至少 32 字元的密鑰（`openssl` 在 macOS、Linux 與 Windows 的 Git Bash 都可使用）。
+| 工具 | 下載 | 確認指令 | 應顯示 |
+|---|---|---|---|
+| .NET 10 SDK | [下載](https://dotnet.microsoft.com/download/dotnet/10.0) | `dotnet --version` | `10.` 開頭 |
+| Node.js 22 | [下載](https://nodejs.org/) | `node --version` | `v22.` 開頭 |
+
+**步驟 1：啟動後端**（第一個終端機）
+
+JWT 簽章密鑰不放在 repo 裡，**第一次啟動前**要先用 user-secrets 設定一組隨機密鑰（只需設定一次）：
 
 ```bash
 cd backend
 dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -base64 48)" --project AdModelShop.Api
+```
+
+> Windows 請在 Git Bash（安裝 Git 時會一併安裝）執行這行，PowerShell 與命令提示字元沒有 `openssl`。
+
+接著啟動後端：
+
+```bash
 dotnet run --project AdModelShop.Api
 ```
 
-**前端**（<http://localhost:4200>）：另開一個終端機。開發伺服器會把 `/api` 轉給後端的 5080 埠。
+出現 `Now listening on: http://localhost:5080` 就代表啟動完成。這個終端機保持開著。
+
+**步驟 2：啟動前端**（另開第二個終端機，從專案根目錄開始）
 
 ```bash
 cd frontend
@@ -53,35 +113,49 @@ npm ci
 npm start
 ```
 
-開發環境另外提供 API 文件：<http://localhost:5080/scalar>。
+`npm ci` 只需要第一次執行（安裝套件）。出現 `Local:   http://localhost:4200/` 就代表啟動完成。
+
+**步驟 3：開啟網站**
+
+瀏覽器開啟 <http://localhost:4200>，用[示範帳號](#2-示範帳號與操作情境)登入。前端開發伺服器會把 `/api` 的請求轉給後端。
+
+API 文件（只在本機開發環境提供）：<http://localhost:5080/scalar>
+
+**停止**：在兩個終端機各按 `Ctrl + C`。
+
+### 常見問題
+
+| 狀況 | 原因與解決方式 |
+|---|---|
+| `docker compose` 顯示無法連線到 Docker | Docker Desktop 沒有開啟，開啟後再執行一次 |
+| 顯示 8080 連接埠已被使用 | 把 `docker-compose.yml` 中的 `"8080:80"` 改成 `"8081:80"`，改開 <http://localhost:8081> |
+| 後端無法啟動，訊息提到 `未設定 Jwt:SigningKey` | 還沒完成方法二步驟 1 的密鑰設定 |
+| 前端畫面顯示錯誤、無法登入 | 後端沒有在執行，確認第一個終端機的後端仍在運作 |
 
 ### 執行測試
 
-```bash
-cd backend
-dotnet test
-```
-
-```bash
-cd frontend
-npm test -- --watch=false
-```
-
-只跑併發測試（超賣、每人限購、重複送單、重複取消）：
-
-```bash
-cd backend
-dotnet test --filter "FullyQualifiedName~ConcurrencyTests"
-```
+| 範圍 | 指令（從專案根目錄） |
+|---|---|
+| 後端全部測試 | `cd backend && dotnet test` |
+| 只跑併發測試（超賣、每人限購、重複送單、重複取消） | `cd backend && dotnet test --filter "FullyQualifiedName~ConcurrencyTests"` |
+| 前端全部測試 | `cd frontend && npm test -- --watch=false` |
+| 壓力測試（k6） | 見 [loadtest/README.md](loadtest/README.md) |
 
 ---
 
-## 2. 示範帳號
+## 2. 示範帳號與操作情境
 
-| 帳號 | 密碼 | 會員等級 | 可以示範 |
-|---|---|---|---|
-| `vip@example.com` | `Demo1234` | VIP 會員 | 購買 VIP 限定商品（P003 大和號） |
-| `member@example.com` | `Demo5678` | 一般會員 | VIP 限定商品被擋下（`MEMBER_ONLY`） |
+| 帳號 | 密碼 | 會員等級 |
+|---|---|---|
+| `vip@example.com` | `Demo1234` | VIP 會員 |
+| `member@example.com` | `Demo5678` | 一般會員 |
+
+**建議的操作流程**（約 3 分鐘）：
+
+1. 用 **VIP 會員**登入 → 商品列表依類別篩選 → 點 **P003 大和號（限定版）**。
+2. 選數量 → 確認訂單（看到金額摘要與運費）→ 確認購買 → 訂單成立。
+3. 到「我的訂單」→ 點進剛成立的訂單 → 取消訂單，庫存會加回去。
+4. 登出，改用**一般會員**登入 → 點 P003，會看到「此商品限 VIP 會員購買」。
 
 其他可以操作的情境：
 
@@ -91,7 +165,9 @@ dotnet test --filter "FullyQualifiedName~ConcurrencyTests"
 | P003 大和號（限定版） | VIP 限定、每人限購 1 盒；併發測試的主角 |
 | P004 雪曼戰車（再販） | 預購尚未開放（開賣時間寫在設定檔） |
 | P005 颶風式戰鬥機 | 已售完 |
-| 任一商品 | 密碼連續輸錯 3 次，帳號鎖定 15 分鐘 |
+| 任一帳號 | 密碼連續輸錯 3 次，帳號鎖定 15 分鐘 |
+
+> 資料存在記憶體中，重新啟動後端後，庫存與訂單會回到初始狀態。
 
 ---
 
@@ -114,7 +190,7 @@ dotnet test --filter "FullyQualifiedName~ConcurrencyTests"
 
 ```mermaid
 flowchart LR
-    B[瀏覽器<br/>Angular SPA] -->|HTTPS| N[nginx<br/>靜態檔＋CSP]
+    B[瀏覽器<br/>Angular SPA] --> N[nginx<br/>靜態檔＋CSP]
     N -->|/api/*| A
 
     subgraph A[ASP.NET Core Web API]
@@ -179,6 +255,7 @@ AdModelShop/
 拿掉鎖做反向驗證時，200 人搶 100 盒會成功 103～107 筆，證明測試確實能抓到超賣。
 
 **壓力測試**：以 k6 模擬 1,000 位會員同時搶購（約 2,000 次請求／秒），p95 回應時間約 20 ms、錯誤率 0%，結束後庫存與每人限購都正確。情境、執行方式與完整數據見 [loadtest/README.md](loadtest/README.md)。
+
 為什麼這樣選、其他方案的取捨、以及換成資料庫或多台伺服器時怎麼做，請見[設計決策文件第 5 節](docs/設計決策.md#5-高併發設計)。
 
 ---
