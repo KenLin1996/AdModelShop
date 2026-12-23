@@ -1,0 +1,41 @@
+@let item = product();
+<article class="card" [class.card-sold-out]="item.status === 'SOLD_OUT'">
+  <div class="image-frame">
+    <img [ngSrc]="item.imageUrl" width="640" height="480" [priority]="priority()" [alt]="item.name" />
+    @if (item.vipOnly) {
+      <span class="badge badge-vip">VIP 會員限定</span>
+    }
+  </div>
+
+  <div class="body">
+    <p class="tags">
+      <span>{{ categoryLabel() }}</span>
+      <span>{{ item.scale }}</span>
+      <span class="status status-{{ item.status }}">{{ statusLabel() }}</span>
+    </p>
+
+    <h2 class="name">{{ item.name }}</h2>
+    <p class="price">NT$ {{ item.price | number: '1.0-0' }}</p>
+
+    <dl class="facts">
+      <div>
+        <dt>剩餘</dt>
+        <dd>{{ item.stock | number }} 盒</dd>
+      </div>
+      <div>
+        <dt>每人限購</dt>
+        <dd>{{ item.purchaseLimit }} 盒</dd>
+      </div>
+    </dl>
+
+    @if (item.status === 'NOT_ON_SALE_YET' && item.saleStartsAt) {
+      <p class="sale-time">{{ item.saleStartsAt | date: 'yyyy/MM/dd HH:mm' : '+0800' }} 開賣</p>
+    }
+
+    @if (item.status === 'SOLD_OUT') {
+      <span class="button button-secondary action" aria-disabled="true">已售完</span>
+    } @else {
+      <a class="button button-primary action" [routerLink]="['/products', item.code]">查看商品</a>
+    }
+  </div>
+</article>
