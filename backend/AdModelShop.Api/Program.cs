@@ -71,7 +71,10 @@ builder.Services.AddScoped<OrderService>();
 
 var app = builder.Build();
 
-// 放在最前面，後面任何一個環節丟出的例外都會被接住
+// 放在最前面：包含例外處理產生的錯誤回應在內，所有回應都帶安全性標頭
+app.UseSecurityHeaders();
+
+// 後面任何一個環節丟出的例外都會被接住
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -79,6 +82,11 @@ if (app.Environment.IsDevelopment())
     // OpenAPI 文件：/openapi/v1.json；Scalar 介面：/scalar
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
+}
+else
+{
+    // HSTS：告訴瀏覽器之後一律用 HTTPS 連線。開發環境不加，避免本機的 localhost 被瀏覽器記住只能走 HTTPS
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
