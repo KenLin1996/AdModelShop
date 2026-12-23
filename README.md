@@ -1,5 +1,7 @@
 # AD 的模型選物店
 
+[![CI](https://github.com/KenLin1996/AdModelShop/actions/workflows/ci.yml/badge.svg)](https://github.com/KenLin1996/AdModelShop/actions/workflows/ci.yml)
+
 限量軍事模型的搶購網站：會員登入後瀏覽商品、選擇數量、確認訂單並成立訂單。
 情境設定為「限定版開賣、庫存有限、大量會員同時搶購」，重點放在**高併發下的資料正確性**：
 不超賣、不超過每人限購、同一筆訂單不會因為重複送出而建立兩次。
