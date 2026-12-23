@@ -1,38 +1,29 @@
 @let item = amounts();
-<table>
-  <caption class="visually-hidden">
-    訂單金額明細
-  </caption>
-  <thead>
-    <tr>
-      <th scope="col">商品</th>
-      <th scope="col">單價</th>
-      <th scope="col">數量</th>
-      <th scope="col">小計</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td data-label="商品">{{ item.productName }}</td>
-      <td data-label="單價">NT$ {{ item.unitPrice | number: '1.0-0' }}</td>
-      <td data-label="數量">{{ item.quantity }}</td>
-      <td data-label="小計">NT$ {{ item.subtotal | number: '1.0-0' }}</td>
-    </tr>
-  </tbody>
-  <tfoot>
-    <tr>
-      <th scope="row" colspan="3">運費</th>
-      <td data-label="運費">
+<!-- 一筆訂單只有一個商品，用「商品＋金額明細」比多欄表格精簡，手機與桌面也能用同一個版面 -->
+<div class="summary surface">
+  <div class="item">
+    <p class="name">{{ item.productName }}</p>
+    <p class="unit">NT$ {{ item.unitPrice | number: '1.0-0' }} × {{ item.quantity }} 盒</p>
+  </div>
+
+  <dl class="amounts">
+    <div>
+      <dt>小計</dt>
+      <dd>NT$ {{ item.subtotal | number: '1.0-0' }}</dd>
+    </div>
+    <div>
+      <dt>運費</dt>
+      <dd>
         @if (item.shippingFee === 0) {
           免運
         } @else {
           NT$ {{ item.shippingFee | number: '1.0-0' }}
         }
-      </td>
-    </tr>
-    <tr class="total">
-      <th scope="row" colspan="3">總額</th>
-      <td data-label="總額">NT$ {{ item.total | number: '1.0-0' }}</td>
-    </tr>
-  </tfoot>
-</table>
+      </dd>
+    </div>
+    <div class="total">
+      <dt>總額</dt>
+      <dd>NT$ {{ item.total | number: '1.0-0' }}</dd>
+    </div>
+  </dl>
+</div>

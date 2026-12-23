@@ -121,7 +121,10 @@ describe('CheckoutConfirmPage', () => {
     confirmButton().click();
     http.expectOne('/api/orders').flush(makeOrder({ id: '20261223000009' }));
 
-    expect(navigate).toHaveBeenCalledWith(['/orders', '20261223000009'], { replaceUrl: true });
+    expect(navigate).toHaveBeenCalledWith(['/orders', '20261223000009'], {
+      replaceUrl: true,
+      state: { placed: true },
+    });
     expect(invalidate).toHaveBeenCalled();
     expect(sessionStorage.getItem('shop.checkout')).toBeNull();
   });

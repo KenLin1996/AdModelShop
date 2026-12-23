@@ -40,7 +40,7 @@ export const routes: Routes = [
   },
   {
     path: 'orders/:id',
-    title: '訂單成立｜AD 的模型選物店',
+    title: '訂單明細｜AD 的模型選物店',
     canActivate: [authGuard],
     loadComponent: () => import('./features/orders/order-page').then((m) => m.OrderPage),
   },

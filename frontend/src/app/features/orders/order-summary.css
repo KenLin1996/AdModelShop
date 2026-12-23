@@ -2,82 +2,60 @@
   display: block;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+.summary {
   line-height: var(--line-height-compact);
   font-variant-numeric: tabular-nums;
 }
 
-th,
-td {
-  padding: var(--space-3) var(--space-4);
+.item {
+  padding: var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  text-align: right;
 }
 
-thead th {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-weight: 600;
+.item p {
+  margin: 0;
 }
 
-/* 商品名稱靠左，金額與數量靠右方便對齊位數 */
-thead th:first-child,
-tbody td:first-child {
-  text-align: left;
-}
-
-tfoot th {
-  font-weight: 400;
-}
-
-.total th,
-.total td {
-  border-bottom: 0;
-  font-size: 1.125rem;
+.name {
+  font-size: var(--font-size-base);
   font-weight: 700;
 }
 
-/*
- * 手機版：表格改成上下排列。每一格變成一列「標籤 … 值」，
- * 標籤用 data-label 透過 ::before 顯示，HTML 仍然是語意正確的表格。
- */
-@media (max-width: 36rem) {
-  thead {
-    display: none;
-  }
+.unit {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
 
-  tr,
-  td {
-    display: flex;
-  }
+.amounts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+}
 
-  tr {
-    flex-direction: column;
-  }
+/* 項目靠左、金額靠右，位數對齊方便比較 */
+.amounts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
 
-  td {
-    justify-content: space-between;
-    gap: var(--space-4);
-    text-align: right;
-  }
+.amounts dt {
+  color: var(--color-text-muted);
+}
 
-  td::before {
-    content: attr(data-label);
-    color: var(--color-text-muted);
-    text-align: left;
-  }
+.amounts dd {
+  margin: 0;
+}
 
-  tbody td:first-child {
-    text-align: right;
-  }
+.total {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
 
-  /* 頁尾列的 th 與 td 的 data-label 重複，手機版只留 td */
-  tfoot th {
-    display: none;
-  }
+.total dt {
+  color: var(--color-text);
 }
