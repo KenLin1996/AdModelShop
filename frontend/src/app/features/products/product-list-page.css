@@ -46,6 +46,14 @@ h1 {
   list-style: none;
 }
 
+/*
+ * 格子（li）會被 Grid 拉成同一列最高的高度，但裡面的卡片不會跟著撐開；
+ * 讓 li 也是 grid，卡片就填滿整格，同一列卡片等高、按鈕對齊底部。
+ */
+.grid > li {
+  display: grid;
+}
+
 .skeleton {
   height: 24rem;
   border-radius: var(--radius);
